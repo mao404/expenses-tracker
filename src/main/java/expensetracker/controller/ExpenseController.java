@@ -1,8 +1,9 @@
 package expensetracker.controller;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import expensetracker.model.Expense;
+import expensetracker.service.ExpenseService;
+import org.springframework.web.bind.annotation.*;
+import expensetracker.dto.CreateExpenseRequest;
 
 import java.util.List;
 
@@ -10,9 +11,19 @@ import java.util.List;
 @RequestMapping("/api/expenses")
 public class ExpenseController {
 
-    @GetMapping
-    public List<String> getExpenses() {
-        return List.of();
+    private final ExpenseService expenseService;
+
+    public ExpenseController(ExpenseService expenseService) {
+        this.expenseService = expenseService;
     }
-    
+
+    @GetMapping
+    public List<Expense> getExpenses() {
+        return expenseService.getExpenses();
+    }
+
+    @PostMapping
+    public Expense createExpense(@RequestBody CreateExpenseRequest request) {
+        return expenseService.createExpense(request);
+    }
 }
