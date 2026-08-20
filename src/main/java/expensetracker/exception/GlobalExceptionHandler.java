@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.validation.FieldError;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -13,27 +14,40 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ValidationErrorResponse handleValidationException(
+    public ErrorResponse handleValidationException(
             MethodArgumentNotValidException exception
     ) {
+
         Map<String, String> errors = new HashMap<>();
 
         for (FieldError error : exception.getBindingResult().getFieldErrors()) {
-            errors.put(error.getField(), error.getDefaultMessage());
+            errors.put(
+                    error.getField(),
+                    error.getDefaultMessage()
+            );
         }
 
-        return new ValidationErrorResponse(400, errors);
+        return new ErrorResponse(
+                400,
+                "Validation error",
+                LocalDateTime.now(),
+                errors
+        );
     }
 
     @ExceptionHandler(ExpenseNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleExpenseNotFound(
             ExpenseNotFoundException exception
     ) {
+
         ErrorResponse response = new ErrorResponse(
                 404,
-                exception.getMessage()
+                exception.getMessage(),
+                LocalDateTime.now()
         );
 
-        return ResponseEntity.status(404).body(response);
+        return ResponseEntity
+                .status(404)
+                .body(response);
     }
 }

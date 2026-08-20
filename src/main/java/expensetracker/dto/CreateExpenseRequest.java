@@ -9,16 +9,16 @@ import jakarta.validation.constraints.Positive;
 
 public class CreateExpenseRequest {
 
-    @NotBlank(message = "Description is obligatory")
+    @NotBlank(message = "Description is required")
     private String description;
 
     @Positive(message = "Amount should be greater than 0")
     private BigDecimal amount;
 
-    @NotBlank(message = "Category is obligatory")
+    @NotBlank(message = "Category is required")
     private String category;
 
-    @NotNull(message = "Date is obligatory")
+    @NotNull(message = "Date is required")
     private LocalDate expenseDate;
 
     public CreateExpenseRequest() {
