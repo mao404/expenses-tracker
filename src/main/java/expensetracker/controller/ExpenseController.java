@@ -4,6 +4,7 @@ import expensetracker.model.Expense;
 import expensetracker.service.ExpenseService;
 import org.springframework.web.bind.annotation.*;
 import expensetracker.dto.CreateExpenseRequest;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -23,7 +24,8 @@ public class ExpenseController {
     }
 
     @PostMapping
-    public Expense createExpense(@RequestBody CreateExpenseRequest request) {
+    public Expense createExpense(
+            @Valid @RequestBody CreateExpenseRequest request) {
         return expenseService.createExpense(request);
     }
 }

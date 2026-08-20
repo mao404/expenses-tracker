@@ -1,12 +1,13 @@
 package expensetracker.model;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public class Expense {
 
     private Long id;
     private String description;
-    private double amount;
+    private BigDecimal amount;
     private String category;
     private LocalDate expenseDate;
 
@@ -16,7 +17,7 @@ public class Expense {
     public Expense(
             Long id,
             String description,
-            double amount,
+            BigDecimal amount,
             String category,
             LocalDate expenseDate
     ) {
@@ -43,11 +44,11 @@ public class Expense {
         this.description = description;
     }
 
-    public double getAmount() {
+    public BigDecimal getAmount() {
         return amount;
     }
 
-    public void setAmount(double amount) {
+    public void setAmount(BigDecimal amount) {
         this.amount = amount;
     }
 

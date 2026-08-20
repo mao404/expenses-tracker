@@ -1,12 +1,24 @@
 package expensetracker.dto;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 public class CreateExpenseRequest {
 
+    @NotBlank
     private String description;
-    private double amount;
+
+    @Positive
+    private BigDecimal amount;
+
+    @NotBlank
     private String category;
+
+    @NotNull
     private LocalDate expenseDate;
 
     public CreateExpenseRequest() {
@@ -20,11 +32,11 @@ public class CreateExpenseRequest {
         this.description = description;
     }
 
-    public double getAmount() {
+    public BigDecimal getAmount() {
         return amount;
     }
 
-    public void setAmount(double amount) {
+    public void setAmount(BigDecimal amount) {
         this.amount = amount;
     }
 
