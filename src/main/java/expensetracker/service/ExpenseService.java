@@ -1,6 +1,7 @@
 package expensetracker.service;
 
 import expensetracker.dto.CreateExpenseRequest;
+import expensetracker.exception.ExpenseNotFoundException;
 import expensetracker.model.Expense;
 import org.springframework.stereotype.Service;
 
@@ -24,13 +25,23 @@ public class ExpenseService {
                 request.getDescription(),
                 request.getAmount(),
                 request.getCategory(),
-                request.getExpenseDate()
-        );
+                request.getExpenseDate());
 
         nextId++;
 
         expenses.add(expense);
 
         return expense;
+    }
+
+    public Expense getExpenseById(Long id) {
+
+        for (Expense expense : expenses) {
+            if (expense.getId().equals(id)) {
+                return expense;
+            }
+        }
+
+        throw new ExpenseNotFoundException(id);
     }
 }

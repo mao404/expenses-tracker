@@ -5,6 +5,7 @@ import expensetracker.service.ExpenseService;
 import org.springframework.web.bind.annotation.*;
 import expensetracker.dto.CreateExpenseRequest;
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
 
@@ -21,6 +22,11 @@ public class ExpenseController {
     @GetMapping
     public List<Expense> getExpenses() {
         return expenseService.getExpenses();
+    }
+
+    @GetMapping("/{id}")
+    public Expense getExpenseById(@PathVariable Long id) {
+        return expenseService.getExpenseById(id);
     }
 
     @PostMapping
