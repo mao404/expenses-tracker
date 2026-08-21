@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import expensetracker.model.ExpenseCategory;
 
 public class CreateExpenseRequest {
 
@@ -15,8 +16,8 @@ public class CreateExpenseRequest {
     @Positive(message = "Amount should be greater than 0")
     private BigDecimal amount;
 
-    @NotBlank(message = "Category is required")
-    private String category;
+    @NotNull(message = "Category is required")
+    private ExpenseCategory category;
 
     @NotNull(message = "Date is required")
     private LocalDate expenseDate;
@@ -40,11 +41,11 @@ public class CreateExpenseRequest {
         this.amount = amount;
     }
 
-    public String getCategory() {
+    public ExpenseCategory getCategory() {
         return category;
     }
 
-    public void setCategory(String category) {
+    public void setCategory(ExpenseCategory category) {
         this.category = category;
     }
 

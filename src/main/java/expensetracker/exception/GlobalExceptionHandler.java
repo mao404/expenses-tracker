@@ -1,6 +1,7 @@
 package expensetracker.exception;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -17,7 +18,6 @@ public class GlobalExceptionHandler {
     public ErrorResponse handleValidationException(
             MethodArgumentNotValidException exception
     ) {
-
         Map<String, String> errors = new HashMap<>();
 
         for (FieldError error : exception.getBindingResult().getFieldErrors()) {
@@ -39,7 +39,6 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleExpenseNotFound(
             ExpenseNotFoundException exception
     ) {
-
         ErrorResponse response = new ErrorResponse(
                 404,
                 exception.getMessage(),
@@ -48,6 +47,21 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
                 .status(404)
+                .body(response);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidRequestBody(
+            HttpMessageNotReadableException exception
+    ) {
+        ErrorResponse response = new ErrorResponse(
+                400,
+                "Invalid request body",
+                LocalDateTime.now()
+        );
+
+        return ResponseEntity
+                .badRequest()
                 .body(response);
     }
 }

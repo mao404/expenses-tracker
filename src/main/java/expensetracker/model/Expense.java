@@ -8,7 +8,7 @@ public class Expense {
     private Long id;
     private String description;
     private BigDecimal amount;
-    private String category;
+    private ExpenseCategory category;
     private LocalDate expenseDate;
 
     public Expense() {
@@ -18,9 +18,8 @@ public class Expense {
             Long id,
             String description,
             BigDecimal amount,
-            String category,
-            LocalDate expenseDate
-    ) {
+            ExpenseCategory category,
+            LocalDate expenseDate) {
         this.id = id;
         this.description = description;
         this.amount = amount;
@@ -52,11 +51,11 @@ public class Expense {
         this.amount = amount;
     }
 
-    public String getCategory() {
+    public ExpenseCategory getCategory() {
         return category;
     }
 
-    public void setCategory(String category) {
+    public void setCategory(ExpenseCategory category) {
         this.category = category;
     }
 

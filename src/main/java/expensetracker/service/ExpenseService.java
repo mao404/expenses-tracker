@@ -44,4 +44,24 @@ public class ExpenseService {
 
         throw new ExpenseNotFoundException(id);
     }
+
+    public Expense updateExpense(
+            Long id,
+            CreateExpenseRequest request) {
+        Expense expense = getExpenseById(id);
+
+        expense.setDescription(request.getDescription());
+        expense.setAmount(request.getAmount());
+        expense.setCategory(request.getCategory());
+        expense.setExpenseDate(request.getExpenseDate());
+
+        return expense;
+    }
+
+    public void deleteExpense(Long id) {
+
+        Expense expense = getExpenseById(id);
+
+        expenses.remove(expense);
+    }
 }

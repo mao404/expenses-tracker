@@ -2,10 +2,11 @@ package expensetracker.controller;
 
 import expensetracker.model.Expense;
 import expensetracker.service.ExpenseService;
+
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import expensetracker.dto.CreateExpenseRequest;
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
 
@@ -33,5 +34,20 @@ public class ExpenseController {
     public Expense createExpense(
             @Valid @RequestBody CreateExpenseRequest request) {
         return expenseService.createExpense(request);
+    }
+
+    @PutMapping("/{id}")
+    public Expense updateExpense(
+            @PathVariable Long id,
+            @Valid @RequestBody CreateExpenseRequest request) {
+        return expenseService.updateExpense(id, request);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteExpense(
+            @PathVariable Long id) {
+        expenseService.deleteExpense(id);
+
+        return ResponseEntity.noContent().build();
     }
 }
