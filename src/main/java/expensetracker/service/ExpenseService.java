@@ -3,51 +3,48 @@ package expensetracker.service;
 import expensetracker.dto.CreateExpenseRequest;
 import expensetracker.exception.ExpenseNotFoundException;
 import expensetracker.model.Expense;
+import expensetracker.repository.ExpenseRepository;
+
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class ExpenseService {
 
-    private final List<Expense> expenses = new ArrayList<>();
-    private Long nextId = 1L;
+    private final ExpenseRepository expenseRepository;
+
+    public ExpenseService(ExpenseRepository expenseRepository) {
+        this.expenseRepository = expenseRepository;
+    }
 
     public List<Expense> getExpenses() {
-        return expenses;
+        return expenseRepository.findAll();
     }
 
     public Expense createExpense(CreateExpenseRequest request) {
 
-        Expense expense = new Expense(
-                nextId,
-                request.getDescription(),
-                request.getAmount(),
-                request.getCategory(),
-                request.getExpenseDate());
+        Expense expense = new Expense();
 
-        nextId++;
+        expense.setDescription(request.getDescription());
+        expense.setAmount(request.getAmount());
+        expense.setCategory(request.getCategory());
+        expense.setExpenseDate(request.getExpenseDate());
 
-        expenses.add(expense);
-
-        return expense;
+        return expenseRepository.save(expense);
     }
 
     public Expense getExpenseById(Long id) {
 
-        for (Expense expense : expenses) {
-            if (expense.getId().equals(id)) {
-                return expense;
-            }
-        }
-
-        throw new ExpenseNotFoundException(id);
+        return expenseRepository
+                .findById(id)
+                .orElseThrow(() -> new ExpenseNotFoundException(id));
     }
 
     public Expense updateExpense(
             Long id,
             CreateExpenseRequest request) {
+
         Expense expense = getExpenseById(id);
 
         expense.setDescription(request.getDescription());
@@ -55,13 +52,13 @@ public class ExpenseService {
         expense.setCategory(request.getCategory());
         expense.setExpenseDate(request.getExpenseDate());
 
-        return expense;
+        return expenseRepository.save(expense);
     }
 
     public void deleteExpense(Long id) {
 
         Expense expense = getExpenseById(id);
 
-        expenses.remove(expense);
+        expenseRepository.delete(expense);
     }
 }
