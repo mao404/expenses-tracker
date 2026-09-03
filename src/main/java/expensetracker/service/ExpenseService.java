@@ -1,6 +1,7 @@
 package expensetracker.service;
 
 import expensetracker.dto.CreateExpenseRequest;
+import expensetracker.dto.ExpenseResponse;
 import expensetracker.exception.ExpenseNotFoundException;
 import expensetracker.model.Expense;
 import expensetracker.repository.ExpenseRepository;
@@ -18,11 +19,14 @@ public class ExpenseService {
         this.expenseRepository = expenseRepository;
     }
 
-    public List<Expense> getExpenses() {
-        return expenseRepository.findAll();
+    public List<ExpenseResponse> getExpenses() {
+        return expenseRepository.findAll()
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
-    public Expense createExpense(CreateExpenseRequest request) {
+    public ExpenseResponse createExpense(CreateExpenseRequest request) {
 
         Expense expense = new Expense();
 
@@ -31,34 +35,51 @@ public class ExpenseService {
         expense.setCategory(request.getCategory());
         expense.setExpenseDate(request.getExpenseDate());
 
-        return expenseRepository.save(expense);
+        Expense savedExpense = expenseRepository.save(expense);
+
+        return toResponse(savedExpense);
     }
 
-    public Expense getExpenseById(Long id) {
-
-        return expenseRepository
-                .findById(id)
-                .orElseThrow(() -> new ExpenseNotFoundException(id));
+    public ExpenseResponse getExpenseById(Long id) {
+        return toResponse(findExpenseById(id));
     }
 
-    public Expense updateExpense(
+    public ExpenseResponse updateExpense(
             Long id,
             CreateExpenseRequest request) {
 
-        Expense expense = getExpenseById(id);
+        Expense expense = findExpenseById(id);
 
         expense.setDescription(request.getDescription());
         expense.setAmount(request.getAmount());
         expense.setCategory(request.getCategory());
         expense.setExpenseDate(request.getExpenseDate());
 
-        return expenseRepository.save(expense);
+        Expense updatedExpense = expenseRepository.save(expense);
+
+        return toResponse(updatedExpense);
     }
 
     public void deleteExpense(Long id) {
 
-        Expense expense = getExpenseById(id);
+        Expense expense = findExpenseById(id);
 
         expenseRepository.delete(expense);
+    }
+
+    private Expense findExpenseById(Long id) {
+        return expenseRepository
+                .findById(id)
+                .orElseThrow(() -> new ExpenseNotFoundException(id));
+    }
+
+    private ExpenseResponse toResponse(Expense expense) {
+        return new ExpenseResponse(
+                expense.getId(),
+                expense.getDescription(),
+                expense.getAmount(),
+                expense.getCategory(),
+                expense.getExpenseDate()
+        );
     }
 }
