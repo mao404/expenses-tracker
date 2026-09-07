@@ -2,6 +2,7 @@ package expensetracker.controller;
 
 import expensetracker.dto.CreateExpenseRequest;
 import expensetracker.dto.ExpenseResponse;
+import expensetracker.model.ExpenseCategory;
 import expensetracker.service.ExpenseService;
 
 import jakarta.validation.Valid;
@@ -9,6 +10,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -22,8 +24,16 @@ public class ExpenseController {
     }
 
     @GetMapping
-    public List<ExpenseResponse> getExpenses() {
-        return expenseService.getExpenses();
+    public List<ExpenseResponse> getExpenses(
+            @RequestParam(required = false) ExpenseCategory category,
+            @RequestParam(required = false) LocalDate from,
+            @RequestParam(required = false) LocalDate to
+    ) {
+        return expenseService.getExpenses(
+                category,
+                from,
+                to
+        );
     }
 
     @GetMapping("/{id}")
@@ -33,23 +43,23 @@ public class ExpenseController {
 
     @PostMapping
     public ExpenseResponse createExpense(
-            @Valid @RequestBody CreateExpenseRequest request) {
-
+            @Valid @RequestBody CreateExpenseRequest request
+    ) {
         return expenseService.createExpense(request);
     }
 
     @PutMapping("/{id}")
     public ExpenseResponse updateExpense(
             @PathVariable Long id,
-            @Valid @RequestBody CreateExpenseRequest request) {
-
+            @Valid @RequestBody CreateExpenseRequest request
+    ) {
         return expenseService.updateExpense(id, request);
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteExpense(
-            @PathVariable Long id) {
-
+            @PathVariable Long id
+    ) {
         expenseService.deleteExpense(id);
 
         return ResponseEntity.noContent().build();

@@ -4,10 +4,12 @@ import expensetracker.dto.CreateExpenseRequest;
 import expensetracker.dto.ExpenseResponse;
 import expensetracker.exception.ExpenseNotFoundException;
 import expensetracker.model.Expense;
+import expensetracker.model.ExpenseCategory;
 import expensetracker.repository.ExpenseRepository;
 
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -19,9 +21,44 @@ public class ExpenseService {
         this.expenseRepository = expenseRepository;
     }
 
-    public List<ExpenseResponse> getExpenses() {
-        return expenseRepository.findAll()
-                .stream()
+    public List<ExpenseResponse> getExpenses(
+            ExpenseCategory category,
+            LocalDate from,
+            LocalDate to
+    ) {
+
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new IllegalArgumentException(
+                    "The 'from' date cannot be after the 'to' date"
+            );
+        }
+
+        List<Expense> expenses;
+
+        if (category != null && from != null && to != null) {
+
+            expenses = expenseRepository
+                    .findByCategoryAndExpenseDateBetween(
+                            category,
+                            from,
+                            to
+                    );
+
+        } else if (category != null) {
+
+            expenses = expenseRepository.findByCategory(category);
+
+        } else if (from != null && to != null) {
+
+            expenses = expenseRepository
+                    .findByExpenseDateBetween(from, to);
+
+        } else {
+
+            expenses = expenseRepository.findAll();
+        }
+
+        return expenses.stream()
                 .map(this::toResponse)
                 .toList();
     }
@@ -46,7 +83,8 @@ public class ExpenseService {
 
     public ExpenseResponse updateExpense(
             Long id,
-            CreateExpenseRequest request) {
+            CreateExpenseRequest request
+    ) {
 
         Expense expense = findExpenseById(id);
 
