@@ -1,6 +1,7 @@
 package expensetracker.service;
 
 import expensetracker.dto.CreateExpenseRequest;
+import expensetracker.dto.ExpensePageResponse;
 import expensetracker.dto.ExpenseResponse;
 import expensetracker.exception.ExpenseNotFoundException;
 import expensetracker.model.Expense;
@@ -22,7 +23,7 @@ public class ExpenseService {
         this.expenseRepository = expenseRepository;
     }
 
-    public Page<ExpenseResponse> getExpenses(
+    public ExpensePageResponse getExpenses(
             ExpenseCategory category,
             LocalDate from,
             LocalDate to,
@@ -67,7 +68,13 @@ public class ExpenseService {
             expenses = expenseRepository.findAll(pageable);
         }
 
-        return expenses.map(this::toResponse);
+        return new ExpensePageResponse(
+                expenses.map(this::toResponse).getContent(),
+                expenses.getNumber(),
+                expenses.getSize(),
+                expenses.getTotalElements(),
+                expenses.getTotalPages()
+        );
     }
 
     public ExpenseResponse createExpense(CreateExpenseRequest request) {

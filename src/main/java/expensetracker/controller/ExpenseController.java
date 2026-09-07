@@ -1,13 +1,13 @@
 package expensetracker.controller;
 
 import expensetracker.dto.CreateExpenseRequest;
+import expensetracker.dto.ExpensePageResponse;
 import expensetracker.dto.ExpenseResponse;
 import expensetracker.model.ExpenseCategory;
 import expensetracker.service.ExpenseService;
 
 import jakarta.validation.Valid;
 
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -25,7 +25,7 @@ public class ExpenseController {
     }
 
     @GetMapping
-    public Page<ExpenseResponse> getExpenses(
+    public ExpensePageResponse getExpenses(
             @RequestParam(required = false) ExpenseCategory category,
             @RequestParam(required = false) LocalDate from,
             @RequestParam(required = false) LocalDate to,
