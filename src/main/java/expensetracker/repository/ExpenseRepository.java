@@ -3,23 +3,29 @@ package expensetracker.repository;
 import expensetracker.model.Expense;
 import expensetracker.model.ExpenseCategory;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDate;
-import java.util.List;
 
 public interface ExpenseRepository extends JpaRepository<Expense, Long> {
 
-    List<Expense> findByCategory(ExpenseCategory category);
-
-    List<Expense> findByExpenseDateBetween(
-            LocalDate from,
-            LocalDate to
+    Page<Expense> findByCategory(
+            ExpenseCategory category,
+            Pageable pageable
     );
 
-    List<Expense> findByCategoryAndExpenseDateBetween(
+    Page<Expense> findByExpenseDateBetween(
+            LocalDate from,
+            LocalDate to,
+            Pageable pageable
+    );
+
+    Page<Expense> findByCategoryAndExpenseDateBetween(
             ExpenseCategory category,
             LocalDate from,
-            LocalDate to
+            LocalDate to,
+            Pageable pageable
     );
 }

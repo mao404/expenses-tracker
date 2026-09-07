@@ -7,11 +7,12 @@ import expensetracker.service.ExpenseService;
 
 import jakarta.validation.Valid;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/expenses")
@@ -24,15 +25,17 @@ public class ExpenseController {
     }
 
     @GetMapping
-    public List<ExpenseResponse> getExpenses(
+    public Page<ExpenseResponse> getExpenses(
             @RequestParam(required = false) ExpenseCategory category,
             @RequestParam(required = false) LocalDate from,
-            @RequestParam(required = false) LocalDate to
+            @RequestParam(required = false) LocalDate to,
+            Pageable pageable
     ) {
         return expenseService.getExpenses(
                 category,
                 from,
-                to
+                to,
+                pageable
         );
     }
 

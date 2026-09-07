@@ -7,10 +7,11 @@ import expensetracker.model.Expense;
 import expensetracker.model.ExpenseCategory;
 import expensetracker.repository.ExpenseRepository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.List;
 
 @Service
 public class ExpenseService {
@@ -21,10 +22,11 @@ public class ExpenseService {
         this.expenseRepository = expenseRepository;
     }
 
-    public List<ExpenseResponse> getExpenses(
+    public Page<ExpenseResponse> getExpenses(
             ExpenseCategory category,
             LocalDate from,
-            LocalDate to
+            LocalDate to,
+            Pageable pageable
     ) {
 
         if (from != null && to != null && from.isAfter(to)) {
@@ -33,7 +35,7 @@ public class ExpenseService {
             );
         }
 
-        List<Expense> expenses;
+        Page<Expense> expenses;
 
         if (category != null && from != null && to != null) {
 
@@ -41,26 +43,31 @@ public class ExpenseService {
                     .findByCategoryAndExpenseDateBetween(
                             category,
                             from,
-                            to
+                            to,
+                            pageable
                     );
 
         } else if (category != null) {
 
-            expenses = expenseRepository.findByCategory(category);
+            expenses = expenseRepository.findByCategory(
+                    category,
+                    pageable
+            );
 
         } else if (from != null && to != null) {
 
-            expenses = expenseRepository
-                    .findByExpenseDateBetween(from, to);
+            expenses = expenseRepository.findByExpenseDateBetween(
+                    from,
+                    to,
+                    pageable
+            );
 
         } else {
 
-            expenses = expenseRepository.findAll();
+            expenses = expenseRepository.findAll(pageable);
         }
 
-        return expenses.stream()
-                .map(this::toResponse)
-                .toList();
+        return expenses.map(this::toResponse);
     }
 
     public ExpenseResponse createExpense(CreateExpenseRequest request) {
