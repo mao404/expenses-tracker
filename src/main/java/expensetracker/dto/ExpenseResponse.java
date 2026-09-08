@@ -12,19 +12,22 @@ public class ExpenseResponse {
     private BigDecimal amount;
     private ExpenseCategory category;
     private LocalDate expenseDate;
+    private Long userId;
 
     public ExpenseResponse(
             Long id,
             String description,
             BigDecimal amount,
             ExpenseCategory category,
-            LocalDate expenseDate
+            LocalDate expenseDate,
+            Long userId
     ) {
         this.id = id;
         this.description = description;
         this.amount = amount;
         this.category = category;
         this.expenseDate = expenseDate;
+        this.userId = userId;
     }
 
     public Long getId() {
@@ -45,5 +48,9 @@ public class ExpenseResponse {
 
     public LocalDate getExpenseDate() {
         return expenseDate;
+    }
+
+    public Long getUserId() {
+        return userId;
     }
 }

@@ -11,6 +11,11 @@ import java.time.LocalDate;
 
 public interface ExpenseRepository extends JpaRepository<Expense, Long> {
 
+    Page<Expense> findByUserId(
+            Long userId,
+            Pageable pageable
+    );
+
     Page<Expense> findByCategory(
             ExpenseCategory category,
             Pageable pageable

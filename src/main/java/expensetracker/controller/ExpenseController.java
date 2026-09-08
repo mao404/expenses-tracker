@@ -29,12 +29,14 @@ public class ExpenseController {
             @RequestParam(required = false) ExpenseCategory category,
             @RequestParam(required = false) LocalDate from,
             @RequestParam(required = false) LocalDate to,
+            @RequestParam(required = false) Long userId,
             Pageable pageable
     ) {
         return expenseService.getExpenses(
                 category,
                 from,
                 to,
+                userId,
                 pageable
         );
     }

@@ -1,29 +1,30 @@
 package expensetracker.dto;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
+import expensetracker.model.ExpenseCategory;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
-import expensetracker.model.ExpenseCategory;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
 public class CreateExpenseRequest {
 
-    @NotBlank(message = "Description is required")
+    @NotBlank(message = "Description is obligatory")
     private String description;
 
     @Positive(message = "Amount should be greater than 0")
     private BigDecimal amount;
 
-    @NotNull(message = "Category is required")
+    @NotNull(message = "Category is obligatory")
     private ExpenseCategory category;
 
-    @NotNull(message = "Date is required")
+    @NotNull(message = "Date is obligatory")
     private LocalDate expenseDate;
 
-    public CreateExpenseRequest() {
-    }
+    @NotNull(message = "User is obligatory")
+    private Long userId;
 
     public String getDescription() {
         return description;
@@ -55,5 +56,13 @@ public class CreateExpenseRequest {
 
     public void setExpenseDate(LocalDate expenseDate) {
         this.expenseDate = expenseDate;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
     }
 }
