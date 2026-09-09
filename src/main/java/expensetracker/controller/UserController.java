@@ -1,22 +1,23 @@
 package expensetracker.controller;
 
+import expensetracker.dto.CreateUserRequest;
 import expensetracker.model.User;
-import expensetracker.repository.UserRepository;
-
+import expensetracker.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
 
-    private final UserRepository userRepository;
+    private final UserService userService;
 
-    public UserController(UserRepository userRepository) {
-        this.userRepository = userRepository;
+    public UserController(UserService userService) {
+        this.userService = userService;
     }
 
     @PostMapping
-    public User createUser(@RequestBody User user) {
-        return userRepository.save(user);
+    public User createUser(@Valid @RequestBody CreateUserRequest request) {
+        return userService.createUser(request);
     }
 }

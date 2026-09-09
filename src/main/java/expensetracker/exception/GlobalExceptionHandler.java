@@ -1,5 +1,6 @@
 package expensetracker.exception;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -48,6 +49,19 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(404)
                 .body(response);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(
+                    DataIntegrityViolationException exception) {
+            ErrorResponse response = new ErrorResponse(
+                            409,
+                            "Email already exists",
+                            LocalDateTime.now());
+
+            return ResponseEntity
+                            .status(409)
+                            .body(response);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
