@@ -1,7 +1,6 @@
 package expensetracker.dto;
 
 import expensetracker.model.ExpenseCategory;
-
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -22,9 +21,6 @@ public class CreateExpenseRequest {
 
     @NotNull(message = "Date is obligatory")
     private LocalDate expenseDate;
-
-    @NotNull(message = "User is obligatory")
-    private Long userId;
 
     public String getDescription() {
         return description;
@@ -56,13 +52,5 @@ public class CreateExpenseRequest {
 
     public void setExpenseDate(LocalDate expenseDate) {
         this.expenseDate = expenseDate;
-    }
-
-    public Long getUserId() {
-        return userId;
-    }
-
-    public void setUserId(Long userId) {
-        this.userId = userId;
     }
 }

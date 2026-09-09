@@ -1,7 +1,7 @@
 package expensetracker.controller;
 
 import expensetracker.dto.CreateUserRequest;
-import expensetracker.model.User;
+import expensetracker.dto.UserResponse;
 import expensetracker.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
@@ -17,7 +17,9 @@ public class UserController {
     }
 
     @PostMapping
-    public User createUser(@Valid @RequestBody CreateUserRequest request) {
+    public UserResponse createUser(
+            @Valid @RequestBody CreateUserRequest request
+    ) {
         return userService.createUser(request);
     }
 }

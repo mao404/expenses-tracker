@@ -5,9 +5,7 @@ import expensetracker.dto.ExpensePageResponse;
 import expensetracker.dto.ExpenseResponse;
 import expensetracker.model.ExpenseCategory;
 import expensetracker.service.ExpenseService;
-
 import jakarta.validation.Valid;
-
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,14 +27,12 @@ public class ExpenseController {
             @RequestParam(required = false) ExpenseCategory category,
             @RequestParam(required = false) LocalDate from,
             @RequestParam(required = false) LocalDate to,
-            @RequestParam(required = false) Long userId,
             Pageable pageable
     ) {
         return expenseService.getExpenses(
                 category,
                 from,
                 to,
-                userId,
                 pageable
         );
     }
@@ -66,7 +62,6 @@ public class ExpenseController {
             @PathVariable Long id
     ) {
         expenseService.deleteExpense(id);
-
         return ResponseEntity.noContent().build();
     }
 }
