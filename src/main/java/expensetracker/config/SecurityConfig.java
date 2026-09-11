@@ -39,6 +39,26 @@ public class SecurityConfig {
                         )
                 )
 
+                .exceptionHandling(exception ->
+                        exception.authenticationEntryPoint(
+                                (request, response, authException) -> {
+
+                                    response.setStatus(401);
+                                    response.setContentType("application/json");
+                                    response.setCharacterEncoding("UTF-8");
+
+                                    response.getWriter().write(
+                                            """
+                                            {
+                                                "status": 401,
+                                                "message": "Unauthorized"
+                                            }
+                                            """
+                                    );
+                                }
+                        )
+                )
+
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/users").permitAll()
                         .requestMatchers("/api/auth/login").permitAll()
