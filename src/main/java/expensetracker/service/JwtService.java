@@ -1,8 +1,8 @@
 package expensetracker.service;
 
+import expensetracker.config.JwtProperties;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -15,20 +15,18 @@ public class JwtService {
     private final SecretKey secretKey;
     private final long expirationTime;
 
-    public JwtService(
-            @Value("${jwt.secret}") String secret,
-            @Value("${jwt.expiration}") long expirationTime) {
-
+    public JwtService(JwtProperties properties) {
         this.secretKey = Keys.hmacShaKeyFor(
-                secret.getBytes(StandardCharsets.UTF_8)
+                properties.getSecret().getBytes(StandardCharsets.UTF_8)
         );
 
-        this.expirationTime = expirationTime;
+        this.expirationTime = properties.getExpiration();
     }
 
     public String generateToken(Long userId, String email) {
 
         Date now = new Date();
+
         Date expiration = new Date(
                 now.getTime() + expirationTime
         );
