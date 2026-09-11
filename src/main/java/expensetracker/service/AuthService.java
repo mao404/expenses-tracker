@@ -1,6 +1,7 @@
 package expensetracker.service;
 
 import expensetracker.dto.LoginRequest;
+import expensetracker.exception.InvalidCredentialsException;
 import expensetracker.model.User;
 import expensetracker.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,13 +23,13 @@ public class AuthService {
     public User authenticate(LoginRequest request) {
 
         User user = userRepository.findByEmail(request.email())
-                .orElseThrow(() ->
-                        new RuntimeException("Invalid email or password"));
+                .orElseThrow(InvalidCredentialsException::new);
 
         if (!passwordEncoder.matches(
                 request.password(),
                 user.getPassword())) {
-            throw new RuntimeException("Invalid email or password");
+
+            throw new InvalidCredentialsException();
         }
 
         return user;

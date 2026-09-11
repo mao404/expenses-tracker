@@ -19,6 +19,7 @@ public class GlobalExceptionHandler {
     public ErrorResponse handleValidationException(
             MethodArgumentNotValidException exception
     ) {
+
         Map<String, String> errors = new HashMap<>();
 
         for (FieldError error : exception.getBindingResult().getFieldErrors()) {
@@ -40,6 +41,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleExpenseNotFound(
             ExpenseNotFoundException exception
     ) {
+
         ErrorResponse response = new ErrorResponse(
                 404,
                 exception.getMessage(),
@@ -53,21 +55,25 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(
-                    DataIntegrityViolationException exception) {
-            ErrorResponse response = new ErrorResponse(
-                            409,
-                            "Email already exists",
-                            LocalDateTime.now());
+            DataIntegrityViolationException exception
+    ) {
 
-            return ResponseEntity
-                            .status(409)
-                            .body(response);
+        ErrorResponse response = new ErrorResponse(
+                409,
+                "Email already exists",
+                LocalDateTime.now()
+        );
+
+        return ResponseEntity
+                .status(409)
+                .body(response);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleInvalidRequestBody(
             HttpMessageNotReadableException exception
     ) {
+
         ErrorResponse response = new ErrorResponse(
                 400,
                 "Invalid request body",
@@ -76,6 +82,22 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
                 .badRequest()
+                .body(response);
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidCredentials(
+            InvalidCredentialsException exception
+    ) {
+
+        ErrorResponse response = new ErrorResponse(
+                401,
+                exception.getMessage(),
+                LocalDateTime.now()
+        );
+
+        return ResponseEntity
+                .status(401)
                 .body(response);
     }
 }
