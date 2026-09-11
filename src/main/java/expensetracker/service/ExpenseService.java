@@ -6,7 +6,9 @@ import expensetracker.dto.ExpenseResponse;
 import expensetracker.exception.ExpenseNotFoundException;
 import expensetracker.model.Expense;
 import expensetracker.model.ExpenseCategory;
+import expensetracker.model.User;
 import expensetracker.repository.ExpenseRepository;
+import expensetracker.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -17,44 +19,77 @@ import java.time.LocalDate;
 public class ExpenseService {
 
     private final ExpenseRepository expenseRepository;
+    private final AuthenticatedUserService authenticatedUserService;
+    private final UserRepository userRepository;
 
-    public ExpenseService(ExpenseRepository expenseRepository) {
+    public ExpenseService(
+            ExpenseRepository expenseRepository,
+            AuthenticatedUserService authenticatedUserService,
+            UserRepository userRepository
+    ) {
         this.expenseRepository = expenseRepository;
+        this.authenticatedUserService = authenticatedUserService;
+        this.userRepository = userRepository;
     }
 
     public ExpensePageResponse getExpenses(
             ExpenseCategory category,
             LocalDate from,
             LocalDate to,
-            Pageable pageable) {
+            Pageable pageable
+    ) {
+
+        Long userId = authenticatedUserService.getCurrentUserId();
 
         if (from != null && to != null && from.isAfter(to)) {
             throw new IllegalArgumentException(
-                    "The 'from' date cannot be after the 'to' date");
+                    "The 'from' date cannot be after the 'to' date"
+            );
         }
 
         Page<Expense> expenses;
 
         if (category != null && from != null && to != null) {
-            expenses = expenseRepository.findByCategoryAndExpenseDateBetween(
-                    category,
-                    from,
-                    to,
-                    pageable
-            );
+
+            expenses =
+                    expenseRepository
+                            .findByUserIdAndCategoryAndExpenseDateBetween(
+                                    userId,
+                                    category,
+                                    from,
+                                    to,
+                                    pageable
+                            );
+
         } else if (category != null) {
-            expenses = expenseRepository.findByCategory(
-                    category,
-                    pageable
-            );
+
+            expenses =
+                    expenseRepository
+                            .findByUserIdAndCategory(
+                                    userId,
+                                    category,
+                                    pageable
+                            );
+
         } else if (from != null && to != null) {
-            expenses = expenseRepository.findByExpenseDateBetween(
-                    from,
-                    to,
-                    pageable
-            );
+
+            expenses =
+                    expenseRepository
+                            .findByUserIdAndExpenseDateBetween(
+                                    userId,
+                                    from,
+                                    to,
+                                    pageable
+                            );
+
         } else {
-            expenses = expenseRepository.findAll(pageable);
+
+            expenses =
+                    expenseRepository
+                            .findByUserId(
+                                    userId,
+                                    pageable
+                            );
         }
 
         return new ExpensePageResponse(
@@ -66,7 +101,18 @@ public class ExpenseService {
         );
     }
 
-    public ExpenseResponse createExpense(CreateExpenseRequest request) {
+    public ExpenseResponse createExpense(
+            CreateExpenseRequest request
+    ) {
+
+        Long userId = authenticatedUserService.getCurrentUserId();
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new IllegalStateException(
+                                "Authenticated user not found"
+                        )
+                );
 
         Expense expense = new Expense();
 
@@ -75,41 +121,61 @@ public class ExpenseService {
         expense.setCategory(request.getCategory());
         expense.setExpenseDate(request.getExpenseDate());
 
+        expense.setUser(user);
+
         Expense savedExpense = expenseRepository.save(expense);
 
         return toResponse(savedExpense);
     }
 
     public ExpenseResponse getExpenseById(Long id) {
-        return toResponse(findExpenseById(id));
+
+        Long userId = authenticatedUserService.getCurrentUserId();
+
+        Expense expense = expenseRepository
+                .findByIdAndUserId(id, userId)
+                .orElseThrow(() ->
+                        new ExpenseNotFoundException(id)
+                );
+
+        return toResponse(expense);
     }
 
     public ExpenseResponse updateExpense(
             Long id,
-            CreateExpenseRequest request) {
+            CreateExpenseRequest request
+    ) {
 
-        Expense expense = findExpenseById(id);
+        Long userId = authenticatedUserService.getCurrentUserId();
+
+        Expense expense = expenseRepository
+                .findByIdAndUserId(id, userId)
+                .orElseThrow(() ->
+                        new ExpenseNotFoundException(id)
+                );
 
         expense.setDescription(request.getDescription());
         expense.setAmount(request.getAmount());
         expense.setCategory(request.getCategory());
         expense.setExpenseDate(request.getExpenseDate());
 
-        Expense updatedExpense = expenseRepository.save(expense);
+        Expense updatedExpense =
+                expenseRepository.save(expense);
 
         return toResponse(updatedExpense);
     }
 
     public void deleteExpense(Long id) {
 
-        Expense expense = findExpenseById(id);
+        Long userId = authenticatedUserService.getCurrentUserId();
+
+        Expense expense = expenseRepository
+                .findByIdAndUserId(id, userId)
+                .orElseThrow(() ->
+                        new ExpenseNotFoundException(id)
+                );
 
         expenseRepository.delete(expense);
-    }
-
-    private Expense findExpenseById(Long id) {
-        return expenseRepository.findById(id)
-                .orElseThrow(() -> new ExpenseNotFoundException(id));
     }
 
     private ExpenseResponse toResponse(Expense expense) {
