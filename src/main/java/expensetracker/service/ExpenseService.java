@@ -4,6 +4,7 @@ import expensetracker.dto.CreateExpenseRequest;
 import expensetracker.dto.ExpensePageResponse;
 import expensetracker.dto.ExpenseResponse;
 import expensetracker.exception.ExpenseNotFoundException;
+import expensetracker.exception.InvalidDateRangeException;
 import expensetracker.model.Expense;
 import expensetracker.model.ExpenseCategory;
 import expensetracker.model.User;
@@ -42,9 +43,7 @@ public class ExpenseService {
         Long userId = authenticatedUserService.getCurrentUserId();
 
         if (from != null && to != null && from.isAfter(to)) {
-            throw new IllegalArgumentException(
-                    "The 'from' date cannot be after the 'to' date"
-            );
+            throw new InvalidDateRangeException();
         }
 
         Page<Expense> expenses;
