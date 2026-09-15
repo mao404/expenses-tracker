@@ -10,6 +10,7 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false)
     private String name;
 
     @Column(nullable = false, unique = true)
@@ -18,7 +19,8 @@ public class User {
     @Column(nullable = false)
     private String password;
 
-    public User() {}
+    public User() {
+    }
 
     public Long getId() {
         return id;
