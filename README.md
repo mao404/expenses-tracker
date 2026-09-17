@@ -1,0 +1,342 @@
+# Expense Tracker
+
+**Disclaimer**
+This project was made for my own tracking of expenses, I used excel with some random colors, tags and numbers, but I wanted something better to filter out expenses and grahp it. Probably would be easier to google and do it on Excel but whatever.
+
+Also used AI (no agents) by manually reading, copying and then pasting the code (Miss stackoverflow(?))
+
+**END**
+
+REST API for managing personal expenses, built with Spring Boot, Java, PostgreSQL and JWT authentication.
+
+## Tech Stack
+
+- Java 21
+- Spring Boot 4.1.0
+- Spring Data JPA / Hibernate
+- PostgreSQL
+- Spring Security
+- JWT with JJWT
+- BCrypt
+- Bean Validation
+- OpenAPI / Swagger UI
+- Maven Wrapper
+
+## Features
+
+- User registration
+- BCrypt password hashing
+- User authentication with JWT
+- JWT-protected endpoints
+- User-specific expense isolation
+- Expense CRUD
+- Category filtering
+- Date range filtering
+- Pagination
+- Sorting
+- Request validation
+- Global exception handling
+- Business-specific exceptions
+- PostgreSQL constraints
+- OpenAPI / Swagger documentation
+
+## Project Structure
+
+```text
+src/
+├── main/
+│   ├── java/
+│   │   └── expensetracker/
+│   │       ├── config/
+│   │       ├── controller/
+│   │       ├── dto/
+│   │       ├── exception/
+│   │       ├── model/
+│   │       ├── repository/
+│   │       └── service/
+│   │
+│   └── resources/
+│       └── application.yaml
+│
+└── test/
+    └── java/
+```
+
+The application currently follows a conventional Controller → Service → Repository architecture.
+
+The project is intentionally kept simple while maintaining boundaries that can later be reorganized into a modular monolith.
+
+## Requirements
+
+- Java 21
+- PostgreSQL
+- Git
+
+No global Maven installation is required because the project includes the Maven Wrapper.
+
+## Environment Variables
+
+Create a `.env` file in the project root:
+
+```env
+DB_URL=jdbc:postgresql://localhost:5432/expense_tracker
+DB_USERNAME=postgres
+DB_PASSWORD=your_database_password
+
+JWT_SECRET=your_long_random_secret_key
+JWT_EXPIRATION=3600000
+```
+
+`JWT_SECRET` must be a sufficiently long random secret suitable for HMAC JWT signing.
+
+`JWT_EXPIRATION` is expressed in milliseconds.
+
+The `.env` file must not be committed to Git.
+
+## Database
+
+Create a PostgreSQL database named:
+
+```text
+expense_tracker
+```
+
+The application connects using the variables defined above.
+
+The current development configuration uses:
+
+```yaml
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: update
+```
+
+This allows Hibernate to update the schema during development.
+
+## Running the Backend
+
+From the project root:
+
+```powershell
+.\mvnw.cmd compile
+```
+
+Then:
+
+```powershell
+.\mvnw.cmd "-Dmaven.test.skip=true" spring-boot:run
+```
+
+The API will be available at:
+
+```text
+http://localhost:8080
+```
+
+## Swagger / OpenAPI
+
+Swagger UI:
+
+```text
+http://localhost:8080/swagger-ui.html
+```
+
+OpenAPI JSON:
+
+```text
+http://localhost:8080/v3/api-docs
+```
+
+Swagger provides an `Authorize` button for the JWT Bearer authentication scheme.
+
+### Authentication flow
+
+1. Call `POST /api/auth/login`.
+2. Copy the returned JWT token.
+3. Click `Authorize` in Swagger.
+4. Enter the JWT token.
+5. Execute the protected endpoints.
+
+Protected endpoints require:
+
+```http
+Authorization: Bearer <JWT>
+```
+
+## API Endpoints
+
+### Authentication
+
+#### POST `/api/auth/login`
+
+Authenticates a user and returns a JWT.
+
+Example request:
+
+```json
+{
+  "email": "user@example.com",
+  "password": "your_password"
+}
+```
+
+Example response:
+
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiJ9..."
+}
+```
+
+### Users
+
+#### POST `/api/users`
+
+Creates a new user.
+
+Example request:
+
+```json
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "password": "your_password"
+}
+```
+
+The password is stored using BCrypt hashing.
+
+### Expenses
+
+All expense endpoints require JWT authentication.
+
+#### GET `/api/expenses`
+
+Returns expenses belonging to the authenticated user.
+
+Optional filters:
+
+```text
+category
+from
+to
+page
+size
+sort
+```
+
+Example:
+
+```text
+GET /api/expenses?category=FOOD&from=2026-09-01&to=2026-09-30&page=0&size=10&sort=amount,desc
+```
+
+#### GET `/api/expenses/{id}`
+
+Returns a specific expense belonging to the authenticated user.
+
+#### POST `/api/expenses`
+
+Creates an expense.
+
+The user is obtained from the JWT. `userId` must not be sent in the request body.
+
+Example:
+
+```json
+{
+  "description": "Wendys",
+  "amount": 20000,
+  "category": "FOOD",
+  "expenseDate": "2026-09-07"
+}
+```
+
+#### PUT `/api/expenses/{id}`
+
+Updates an existing expense belonging to the authenticated user.
+
+Example:
+
+```json
+{
+  "description": "Wendys updated",
+  "amount": 25000,
+  "category": "FOOD",
+  "expenseDate": "2026-09-07"
+}
+```
+
+#### DELETE `/api/expenses/{id}`
+
+Deletes an expense belonging to the authenticated user.
+
+Returns:
+
+```text
+204 No Content
+```
+
+## Authentication and Authorization
+
+The application uses stateless JWT authentication.
+
+The authentication flow is:
+
+```text
+POST /api/auth/login
+        ↓
+User credentials validated
+        ↓
+JWT generated
+        ↓
+Client sends Bearer token
+        ↓
+JwtAuthenticationFilter
+        ↓
+SecurityContext
+        ↓
+Protected endpoint
+```
+
+Expenses are always queried using the authenticated user's ID. A user cannot access another user's expenses by changing the expense ID.
+
+## Error Handling
+
+The API uses a centralized `GlobalExceptionHandler`.
+
+Examples of supported errors include:
+
+```text
+400 Bad Request
+401 Unauthorized
+404 Not Found
+409 Conflict
+```
+
+Validation errors return a structured error response.
+
+Invalid or missing JWT tokens return:
+
+```json
+{
+  "status": 401,
+  "message": "Unauthorized"
+}
+```
+
+## Development Notes
+
+The frontend is not part of the current backend implementation yet.
+
+The next planned steps are:
+
+1. Dockerize the backend.
+2. Create a minimal React frontend.
+3. Create Docker Compose for the complete stack.
+4. Create an equivalent ASP.NET Core implementation using the same requirements because I want performance.
+
+## License
+
+This project is whatever.
