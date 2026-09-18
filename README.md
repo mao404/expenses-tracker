@@ -1,7 +1,7 @@
 # Expense Tracker
 
 **Disclaimer**
-This project was made for my own tracking of expenses, I used excel with some random colors, tags and numbers, but I wanted something better to filter out expenses and grahp it. Probably would be easier to google and do it on Excel but whatever.
+This project was made for my own tracking of expenses, I used excel with some random colors, tags and numbers, but I wanted something better to filter out expenses and graph it. Probably would be easier to google and do it on Excel but whatever.
 
 Also used AI (no agents) by manually reading, copying and then pasting the code (Miss stackoverflow(?))
 
