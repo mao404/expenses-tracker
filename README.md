@@ -21,6 +21,8 @@ REST API for managing personal expenses, built with Spring Boot, Java, PostgreSQ
 - Bean Validation
 - OpenAPI / Swagger UI
 - Maven Wrapper
+- Docker
+- Docker Compose
 
 ## Features
 
@@ -39,38 +41,52 @@ REST API for managing personal expenses, built with Spring Boot, Java, PostgreSQ
 - Business-specific exceptions
 - PostgreSQL constraints
 - OpenAPI / Swagger documentation
+- Dockerized backend and database
 
 ## Project Structure
 
 ```text
 src/
 ├── main/
-│   ├── java/
-│   │   └── expensetracker/
-│   │       ├── config/
-│   │       ├── controller/
-│   │       ├── dto/
-│   │       ├── exception/
-│   │       ├── model/
-│   │       ├── repository/
-│   │       └── service/
-│   │
-│   └── resources/
-│       └── application.yaml
+│ │  ├── java/
+│ │  │   └── expensetracker/
+│ │  │       ├── config/
+│ │  │       ├── controller/
+│ │  │       ├── dto/
+│ │  │       ├── exception/
+│ │  │       ├── model/
+│ │  │       ├── repository/
+│ │  │       └── service/
+│ │  │
+│ │  └── resources/
+│ │      └── application.yaml
+│ │
+│ └── test/
+│   └── java/
 │
-└── test/
-    └── java/
+├── Dockerfile
+├── .dockerignore
+├── docker-compose.yml
+├── pom.xml
+├── mvnw
+├── mvnw.cmd
+└── README.md
 ```
 
 The application currently follows a conventional Controller → Service → Repository architecture.
 
 The project is intentionally kept simple while maintaining boundaries that can later be reorganized into a modular monolith.
 
-## Requirements
+## Local development
 
 - Java 21
 - PostgreSQL
 - Git
+
+## Docker
+
+- Docker Desktop
+- Docker Compose
 
 No global Maven installation is required because the project includes the Maven Wrapper.
 
@@ -95,13 +111,11 @@ The `.env` file must not be committed to Git.
 
 ## Database
 
-Create a PostgreSQL database named:
+The application uses a PostgreSQL database named:
 
 ```text
 expense_tracker
 ```
-
-The application connects using the variables defined above.
 
 The current development configuration uses:
 
@@ -112,9 +126,9 @@ spring:
       ddl-auto: update
 ```
 
-This allows Hibernate to update the schema during development.
+This allows Hibernate to update the database schema during development.
 
-## Running the Backend
+## Running Locally
 
 From the project root:
 
@@ -122,7 +136,7 @@ From the project root:
 .\mvnw.cmd compile
 ```
 
-Then:
+To start the backend:
 
 ```powershell
 .\mvnw.cmd "-Dmaven.test.skip=true" spring-boot:run
@@ -133,6 +147,106 @@ The API will be available at:
 ```text
 http://localhost:8080
 ```
+
+## Running with Docker Compose
+
+Docker is the recommended way to run the complete backend stack.
+
+### 1. Build the backend image
+
+From the project root:
+
+```powershell
+docker build -t expense-tracker-backend .
+```
+
+### 2. Start PostgreSQL and Spring Boot
+
+```powershell
+docker compose up -d
+```
+
+This starts:
+
+```text
+PostgreSQL
+    ↓
+Spring Boot
+```
+
+Check the containers:
+
+```powershell
+docker compose ps
+```
+
+View logs:
+
+```powershell
+docker compose logs -f
+```
+
+The backend will be available at:
+
+```text
+http://localhost:8080
+```
+
+PostgreSQL is exposed to the host on:
+
+```text
+localhost:5433
+```
+
+Inside Docker Compose, the backend connects to PostgreSQL using:
+
+```text
+jdbc:postgresql://postgres:5432/expense_tracker
+```
+
+The hostname `postgres` is the Docker Compose service name.
+
+### 3. Stop the stack
+
+```powershell
+docker compose down
+```
+
+The PostgreSQL data is stored in the named Docker volume:
+
+```text
+postgres_data
+```
+
+To remove the containers and the database volume:
+
+```powershell
+docker compose down -v
+```
+
+## Docker Architecture
+
+The backend uses a multi-stage Docker build.
+
+```text
+Maven + JDK 21
+      ↓
+   build JAR
+      ↓
+JRE 21 Alpine
+      ↓
+Spring Boot container
+```
+
+The final runtime image does not contain Maven or the project source code.
+
+The Docker build also skips test compilation:
+
+```text
+-Dmaven.test.skip=true
+```
+
+because the current project is intentionally proceeding without relying on the problematic local test execution environment.
 
 ## Swagger / OpenAPI
 
@@ -326,16 +440,31 @@ Invalid or missing JWT tokens return:
 }
 ```
 
-## Development Notes
+## Development Status
 
-The frontend is not part of the current backend implementation yet.
+### Completed
 
-The next planned steps are:
+- Spring Boot backend
+- PostgreSQL persistence
+- Expense CRUD
+- User registration
+- BCrypt authentication
+- JWT authentication
+- User-scoped expenses
+- Validation
+- Exception handling
+- Pagination and filtering
+- Database constraints
+- OpenAPI / Swagger
+- Dockerfile
+- Docker Compose with PostgreSQL
 
-1. Dockerize the backend.
-2. Create a minimal React frontend.
-3. Create Docker Compose for the complete stack.
-4. Create an equivalent ASP.NET Core implementation using the same requirements because I want performance.
+### Next Steps
+
+1. Create a minimal React frontend.
+2. Dockerize the frontend.
+3. Complete the full Docker Compose stack.
+4. Create an equivalent ASP.NET Core implementation using the same requirements.
 
 ## License
 
