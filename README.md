@@ -128,17 +128,19 @@ spring:
 
 This allows Hibernate to update the database schema during development.
 
-## Running Locally
+## Running LOCALLY
 
 From the project root:
 
 ```powershell
+cd backend
 .\mvnw.cmd compile
 ```
 
 To start the backend:
 
 ```powershell
+cd backend
 .\mvnw.cmd "-Dmaven.test.skip=true" spring-boot:run
 ```
 
@@ -157,7 +159,7 @@ Docker is the recommended way to run the complete backend stack.
 From the project root:
 
 ```powershell
-docker build -t expense-tracker-backend .
+docker compose up --build
 ```
 
 ### 2. Start PostgreSQL and Spring Boot

@@ -1,36 +1,69 @@
-HELP.md
-target/
-.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
+# =========================
+# Java / Maven
+# =========================
 
-### STS ###
-.apt_generated
+**/target/
+**/.mvn/wrapper/maven-wrapper.jar
+
+# =========================
+# Node / React
+# =========================
+
+**/node_modules/
+**/dist/
+**/.vite/
+
+# =========================
+# Build
+# =========================
+
+**/build/
+
+# =========================
+# Environment
+# =========================
+
+.env
+
+# =========================
+# VS Code
+# =========================
+
+.vscode/
+
+# =========================
+# IntelliJ IDEA
+# =========================
+
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# =========================
+# Eclipse / STS
+# =========================
+
 .classpath
 .factorypath
 .project
-.settings
+.settings/
 .springBeans
 .sts4-cache
+.apt_generated/
 
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
+# =========================
+# NetBeans
+# =========================
 
-### NetBeans ###
 /nbproject/private/
 /nbbuild/
 /dist/
 /nbdist/
 /.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
 
-### VS Code ###
-.vscode/
+# =========================
+# Miscellaneous
+# =========================
 
-### Environment ###
-.env
+HELP.md
