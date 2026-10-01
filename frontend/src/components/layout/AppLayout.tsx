@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Sidebar from "./Sidebar";
+import Sidebar from "./SideBar";
 
 interface AppLayoutProps {
   children: ReactNode;
@@ -10,7 +10,7 @@ export default function AppLayout({ children, onLogout }: AppLayoutProps) {
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
       <div className="flex min-h-screen">
-        <Sidebar />
+        <Sidebar onLogout={onLogout} />
 
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="border-b border-slate-200 bg-white md:hidden">
@@ -19,13 +19,14 @@ export default function AppLayout({ children, onLogout }: AppLayoutProps) {
                 <p className="text-sm font-medium text-blue-600">
                   Expense Tracker
                 </p>
+
                 <h1 className="text-lg font-bold text-slate-900">Expenses</h1>
               </div>
 
               <button
                 type="button"
                 onClick={onLogout}
-                className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
               >
                 Logout
               </button>
