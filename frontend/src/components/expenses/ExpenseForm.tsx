@@ -1,14 +1,18 @@
 import type { SyntheticEvent } from "react";
+import {
+  EXPENSE_CATEGORIES,
+  type ExpenseCategory,
+} from "../../constants/expenseCategories";
 
 interface ExpenseFormProps {
   description: string;
   amount: string;
-  category: string;
+  category: ExpenseCategory | "";
   expenseDate: string;
   error: string;
   onDescriptionChange: (value: string) => void;
   onAmountChange: (value: string) => void;
-  onCategoryChange: (value: string) => void;
+  onCategoryChange: (value: ExpenseCategory) => void;
   onExpenseDateChange: (value: string) => void;
   onSubmit: (event: SyntheticEvent<HTMLFormElement>) => void;
 }
@@ -24,6 +28,21 @@ function PlusIcon() {
       aria-hidden="true"
     >
       <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+function ChevronDownIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      className="h-4 w-4"
+      aria-hidden="true"
+    >
+      <path strokeLinecap="round" strokeLinejoin="round" d="m6 9 6 6 6-6" />
     </svg>
   );
 }
@@ -117,14 +136,31 @@ export default function ExpenseForm({
               Category
             </label>
 
-            <input
-              id="category"
-              value={category}
-              onChange={(event) => onCategoryChange(event.target.value)}
-              placeholder="FOOD"
-              required
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
-            />
+            <div className="relative">
+              <select
+                id="category"
+                value={category}
+                onChange={(event) =>
+                  onCategoryChange(event.target.value as ExpenseCategory)
+                }
+                required
+                className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 pr-10 text-sm text-slate-900 outline-none transition hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+              >
+                <option value="" disabled>
+                  Select a category
+                </option>
+
+                {EXPENSE_CATEGORIES.map(({ value, label }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400">
+                <ChevronDownIcon />
+              </div>
+            </div>
           </div>
         </div>
 

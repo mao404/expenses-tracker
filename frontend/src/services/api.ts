@@ -3,6 +3,7 @@ import type {
   ExpensePageResponse,
   LoginResponse,
 } from "../types/expense";
+import type { ExpenseCategory } from "../constants/expenseCategories";
 
 const API_BASE_URL = "/api";
 
@@ -54,6 +55,15 @@ async function request<T>(
   return response.json();
 }
 
+export interface ExpenseFilters {
+  category?: ExpenseCategory;
+  from?: string;
+  to?: string;
+  sort?: string;
+  page?: number;
+  size?: number;
+}
+
 export async function login(
   email: string,
   password: string,
@@ -67,10 +77,31 @@ export async function login(
   });
 }
 
-export async function getExpenses(): Promise<ExpensePageResponse> {
-  return request<ExpensePageResponse>(
-    "/expenses?page=0&size=20&sort=expenseDate,desc",
-  );
+export async function getExpenses(
+  filters: ExpenseFilters = {},
+): Promise<ExpensePageResponse> {
+  const params = new URLSearchParams();
+
+  params.set("page", String(filters.page ?? 0));
+  params.set("size", String(filters.size ?? 20));
+
+  if (filters.category) {
+    params.set("category", filters.category);
+  }
+
+  if (filters.from) {
+    params.set("from", filters.from);
+  }
+
+  if (filters.to) {
+    params.set("to", filters.to);
+  }
+
+  if (filters.sort) {
+    params.set("sort", filters.sort);
+  }
+
+  return request<ExpensePageResponse>(`/expenses?${params.toString()}`);
 }
 
 export async function createExpense(

@@ -4,29 +4,65 @@ import type { SyntheticEvent } from "react";
 import AppLayout from "../components/layout/AppLayout";
 import ExpenseForm from "../components/expenses/ExpenseForm";
 import ExpenseList from "../components/expenses/ExpenseList";
+import ExpenseFilters from "../components/expenses/ExpenseFilters";
 import StatCard from "../components/dashboard/StatCard";
-import { createExpense, deleteExpense, getExpenses } from "../services/api";
+import {
+  createExpense,
+  deleteExpense,
+  getExpenses,
+  type ExpenseFilters as ExpenseFiltersParams,
+} from "../services/api";
 import type { Expense } from "../types/expense";
+import type { ExpenseCategory } from "../constants/expenseCategories";
+import type { ExpenseFilterValues } from "../components/expenses/ExpenseFilters";
+import { formatCurrency } from "../utils/formatters";
 
 interface ExpensesPageProps {
   onLogout: () => void;
 }
 
+const DEFAULT_FILTERS: ExpenseFilterValues = {
+  category: "",
+  from: "",
+  to: "",
+  sort: "expenseDate,desc",
+};
+
 export default function ExpensesPage({ onLogout }: ExpensesPageProps) {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
-  const [category, setCategory] = useState("");
+  const [category, setCategory] = useState<ExpenseCategory | "">("");
   const [expenseDate, setExpenseDate] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
-  async function loadExpenses() {
+  const [filters, setFilters] = useState<ExpenseFilterValues>(DEFAULT_FILTERS);
+
+  async function loadExpenses(filterValues: ExpenseFilterValues = filters) {
     setError("");
     setLoading(true);
 
+    const params: ExpenseFiltersParams = {
+      page: 0,
+      size: 20,
+      sort: filterValues.sort,
+    };
+
+    if (filterValues.category) {
+      params.category = filterValues.category;
+    }
+
+    if (filterValues.from) {
+      params.from = filterValues.from;
+    }
+
+    if (filterValues.to) {
+      params.to = filterValues.to;
+    }
+
     try {
-      const response = await getExpenses();
+      const response = await getExpenses(params);
       setExpenses(response.data);
     } catch (error) {
       if (error instanceof Error && error.message === "Unauthorized") {
@@ -43,7 +79,7 @@ export default function ExpensesPage({ onLogout }: ExpensesPageProps) {
   }
 
   useEffect(() => {
-    void loadExpenses();
+    void loadExpenses(DEFAULT_FILTERS);
   }, []);
 
   async function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
@@ -51,11 +87,16 @@ export default function ExpensesPage({ onLogout }: ExpensesPageProps) {
 
     setError("");
 
+    if (!category) {
+      setError("Please select a category");
+      return;
+    }
+
     try {
       await createExpense({
         description,
         amount: Number(amount),
-        category: category.toUpperCase(),
+        category,
         expenseDate,
       });
 
@@ -91,6 +132,22 @@ export default function ExpensesPage({ onLogout }: ExpensesPageProps) {
         error instanceof Error ? error.message : "Unable to delete expense",
       );
     }
+  }
+
+  function handleApplyFilters(event: SyntheticEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (filters.from && filters.to && filters.from > filters.to) {
+      setError("The start date cannot be later than the end date.");
+      return;
+    }
+
+    void loadExpenses(filters);
+  }
+
+  function handleClearFilters() {
+    setFilters(DEFAULT_FILTERS);
+    void loadExpenses(DEFAULT_FILTERS);
   }
 
   const totalAmount = expenses.reduce(
@@ -134,7 +191,7 @@ export default function ExpensesPage({ onLogout }: ExpensesPageProps) {
           <StatCard
             type="money"
             label="Total spent"
-            value={`$${totalAmount.toFixed(2)}`}
+            value={formatCurrency(totalAmount)}
             description="Across your current expenses"
           />
 
@@ -148,10 +205,28 @@ export default function ExpensesPage({ onLogout }: ExpensesPageProps) {
           <StatCard
             type="average"
             label="Average expense"
-            value={`$${averageAmount.toFixed(2)}`}
+            value={formatCurrency(averageAmount)}
             description="Average amount per transaction"
           />
         </section>
+
+        <section>
+          <ExpenseFilters
+            values={filters}
+            onChange={setFilters}
+            onApply={handleApplyFilters}
+            onClear={handleClearFilters}
+          />
+        </section>
+
+        {error && !loading && (
+          <div
+            role="alert"
+            className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+          >
+            {error}
+          </div>
+        )}
 
         <section className="grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
           <ExpenseForm
@@ -159,7 +234,7 @@ export default function ExpensesPage({ onLogout }: ExpensesPageProps) {
             amount={amount}
             category={category}
             expenseDate={expenseDate}
-            error={error}
+            error=""
             onDescriptionChange={setDescription}
             onAmountChange={setAmount}
             onCategoryChange={setCategory}

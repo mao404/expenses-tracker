@@ -1,4 +1,5 @@
 import type { Expense } from "../../types/expense";
+import { formatCurrency } from "../../utils/formatters";
 
 interface ExpenseListProps {
   expenses: Expense[];
@@ -145,7 +146,7 @@ export default function ExpenseList({
 
                   <div className="flex items-center justify-between gap-4 sm:justify-end">
                     <strong className="text-base font-bold text-slate-900">
-                      ${Number(expense.amount).toFixed(2)}
+                      {formatCurrency(Number(expense.amount))}
                     </strong>
 
                     <button
