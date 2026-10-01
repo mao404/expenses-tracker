@@ -1,0 +1,168 @@
+import type { SyntheticEvent } from "react";
+
+interface ExpenseFormProps {
+  description: string;
+  amount: string;
+  category: string;
+  expenseDate: string;
+  error: string;
+  onDescriptionChange: (value: string) => void;
+  onAmountChange: (value: string) => void;
+  onCategoryChange: (value: string) => void;
+  onExpenseDateChange: (value: string) => void;
+  onSubmit: (event: SyntheticEvent<HTMLFormElement>) => void;
+}
+
+function PlusIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      className="h-5 w-5"
+      aria-hidden="true"
+    >
+      <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+export default function ExpenseForm({
+  description,
+  amount,
+  category,
+  expenseDate,
+  error,
+  onDescriptionChange,
+  onAmountChange,
+  onCategoryChange,
+  onExpenseDateChange,
+  onSubmit,
+}: ExpenseFormProps) {
+  return (
+    <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="border-b border-slate-100 bg-gradient-to-r from-blue-50 to-indigo-50 px-6 py-5">
+        <div className="flex items-start gap-4">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-600/20">
+            <PlusIcon />
+          </div>
+
+          <div>
+            <p className="text-sm font-semibold text-blue-600">New expense</p>
+
+            <h2 className="mt-1 text-xl font-bold text-slate-900">
+              Add a transaction
+            </h2>
+
+            <p className="mt-1 text-sm leading-5 text-slate-500">
+              Record a new expense and keep your finances up to date.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <form onSubmit={onSubmit} className="space-y-5 p-6">
+        <div>
+          <label
+            htmlFor="description"
+            className="mb-2 block text-sm font-semibold text-slate-700"
+          >
+            Description
+          </label>
+
+          <input
+            id="description"
+            value={description}
+            onChange={(event) => onDescriptionChange(event.target.value)}
+            placeholder="Lunch with coworkers"
+            required
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+          />
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="amount"
+              className="mb-2 block text-sm font-semibold text-slate-700"
+            >
+              Amount
+            </label>
+
+            <div className="relative">
+              <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-sm font-semibold text-slate-400">
+                $
+              </span>
+
+              <input
+                id="amount"
+                type="number"
+                min="0.01"
+                step="0.01"
+                value={amount}
+                onChange={(event) => onAmountChange(event.target.value)}
+                placeholder="0.00"
+                required
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-9 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="category"
+              className="mb-2 block text-sm font-semibold text-slate-700"
+            >
+              Category
+            </label>
+
+            <input
+              id="category"
+              value={category}
+              onChange={(event) => onCategoryChange(event.target.value)}
+              placeholder="FOOD"
+              required
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label
+            htmlFor="expenseDate"
+            className="mb-2 block text-sm font-semibold text-slate-700"
+          >
+            Date
+          </label>
+
+          <input
+            id="expenseDate"
+            type="date"
+            value={expenseDate}
+            onChange={(event) => onExpenseDateChange(event.target.value)}
+            required
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+          />
+        </div>
+
+        {error && (
+          <div
+            role="alert"
+            className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+          >
+            {error}
+          </div>
+        )}
+
+        <button
+          type="submit"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/10 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200"
+        >
+          <PlusIcon />
+          Create expense
+        </button>
+      </form>
+    </article>
+  );
+}

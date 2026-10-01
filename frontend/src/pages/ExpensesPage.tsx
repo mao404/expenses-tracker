@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
 import type { SyntheticEvent } from "react";
+
+import AppLayout from "../components/layout/AppLayout";
+import ExpenseForm from "../components/expenses/ExpenseForm";
+import ExpenseList from "../components/expenses/ExpenseList";
+import StatCard from "../components/dashboard/StatCard";
 import { createExpense, deleteExpense, getExpenses } from "../services/api";
 import type { Expense } from "../types/expense";
 
@@ -88,109 +93,87 @@ export default function ExpensesPage({ onLogout }: ExpensesPageProps) {
     }
   }
 
+  const totalAmount = expenses.reduce(
+    (total, expense) => total + Number(expense.amount),
+    0,
+  );
+
+  const averageAmount = expenses.length > 0 ? totalAmount / expenses.length : 0;
+
   return (
-    <main className="page">
-      <header className="topbar">
-        <div>
-          <h1>Expenses</h1>
-          <p className="muted">Your personal expenses</p>
-        </div>
+    <AppLayout onLogout={onLogout}>
+      <div id="expenses" className="space-y-8">
+        <section>
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <div className="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                Personal finance
+              </div>
 
-        <button className="secondary-button" onClick={onLogout}>
-          Logout
-        </button>
-      </header>
+              <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+                Your expenses
+              </h1>
 
-      <section className="card">
-        <h2>New expense</h2>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+                Keep track of your spending and manage your personal expenses
+                from one place.
+              </p>
+            </div>
 
-        <form onSubmit={handleSubmit} className="form">
-          <label>
-            Description
-            <input
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-              required
-            />
-          </label>
-
-          <label>
-            Amount
-            <input
-              type="number"
-              min="0.01"
-              step="0.01"
-              value={amount}
-              onChange={(event) => setAmount(event.target.value)}
-              required
-            />
-          </label>
-
-          <label>
-            Category
-            <input
-              value={category}
-              onChange={(event) => setCategory(event.target.value)}
-              placeholder="FOOD"
-              required
-            />
-          </label>
-
-          <label>
-            Date
-            <input
-              type="date"
-              value={expenseDate}
-              onChange={(event) => setExpenseDate(event.target.value)}
-              required
-            />
-          </label>
-
-          {error && <p className="error">{error}</p>}
-
-          <button type="submit">Create expense</button>
-        </form>
-      </section>
-
-      <section className="card">
-        <div className="section-header">
-          <h2>Your expenses</h2>
-
-          <button className="secondary-button" onClick={loadExpenses}>
-            Refresh
-          </button>
-        </div>
-
-        {loading ? (
-          <p className="muted">Loading...</p>
-        ) : expenses.length === 0 ? (
-          <p className="muted">No expenses found.</p>
-        ) : (
-          <div className="expense-list">
-            {expenses.map((expense) => (
-              <article key={expense.id} className="expense-item">
-                <div>
-                  <strong>{expense.description}</strong>
-                  <span className="muted">
-                    {expense.category} · {expense.expenseDate}
-                  </span>
-                </div>
-
-                <div className="expense-actions">
-                  <strong>${expense.amount.toFixed(2)}</strong>
-
-                  <button
-                    className="danger-button"
-                    onClick={() => handleDelete(expense.id)}
-                  >
-                    Delete
-                  </button>
-                </div>
-              </article>
-            ))}
+            <button
+              type="button"
+              onClick={() => void loadExpenses()}
+              className="inline-flex w-fit items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
+            >
+              Refresh
+            </button>
           </div>
-        )}
-      </section>
-    </main>
+        </section>
+
+        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <StatCard
+            type="money"
+            label="Total spent"
+            value={`$${totalAmount.toFixed(2)}`}
+            description="Across your current expenses"
+          />
+
+          <StatCard
+            type="count"
+            label="Transactions"
+            value={String(expenses.length)}
+            description="Expenses currently loaded"
+          />
+
+          <StatCard
+            type="average"
+            label="Average expense"
+            value={`$${averageAmount.toFixed(2)}`}
+            description="Average amount per transaction"
+          />
+        </section>
+
+        <section className="grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+          <ExpenseForm
+            description={description}
+            amount={amount}
+            category={category}
+            expenseDate={expenseDate}
+            error={error}
+            onDescriptionChange={setDescription}
+            onAmountChange={setAmount}
+            onCategoryChange={setCategory}
+            onExpenseDateChange={setExpenseDate}
+            onSubmit={handleSubmit}
+          />
+
+          <ExpenseList
+            expenses={expenses}
+            loading={loading}
+            onDelete={(id) => void handleDelete(id)}
+          />
+        </section>
+      </div>
+    </AppLayout>
   );
 }
