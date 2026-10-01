@@ -113,6 +113,16 @@ export async function createExpense(
   });
 }
 
+export async function updateExpense(
+  id: number,
+  expense: CreateExpenseRequest,
+): Promise<void> {
+  await request(`/expenses/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(expense),
+  });
+}
+
 export async function deleteExpense(id: number): Promise<void> {
   await request(`/expenses/${id}`, {
     method: "DELETE",

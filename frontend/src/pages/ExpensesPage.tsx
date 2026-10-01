@@ -4,9 +4,11 @@ import type { SyntheticEvent } from "react";
 import AppLayout from "../components/layout/AppLayout";
 import ExpenseFilters from "../components/expenses/ExpenseFilters";
 import ExpenseTable from "../components/expenses/ExpenseTable";
+import ExpenseForm from "../components/expenses/ExpenseForm";
 import {
   deleteExpense,
   getExpenses,
+  updateExpense,
   type ExpenseFilters as ExpenseFiltersParams,
 } from "../services/api";
 import type { Expense } from "../types/expense";
@@ -42,6 +44,15 @@ export default function ExpensesPage({
   const [page, setPage] = useState(0);
   const [totalElements, setTotalElements] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+
+  const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
+
+  const [editDescription, setEditDescription] = useState("");
+  const [editAmount, setEditAmount] = useState("");
+  const [editCategory, setEditCategory] = useState<ExpenseCategory | "">("");
+  const [editExpenseDate, setEditExpenseDate] = useState("");
+  const [editError, setEditError] = useState("");
+  const [editSaving, setEditSaving] = useState(false);
 
   async function loadExpenses(
     filterValues: ExpenseFilterValues = filters,
@@ -136,6 +147,60 @@ export default function ExpensesPage({
       setError(
         error instanceof Error ? error.message : "Unable to delete expense",
       );
+    }
+  }
+
+  function handleEdit(expense: Expense) {
+    setEditingExpense(expense);
+
+    setEditDescription(expense.description);
+    setEditAmount(String(expense.amount));
+    setEditCategory(expense.category);
+    setEditExpenseDate(expense.expenseDate);
+    setEditError("");
+  }
+
+  function handleCancelEdit() {
+    setEditingExpense(null);
+    setEditError("");
+  }
+
+  async function handleUpdate(event: SyntheticEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setEditError("");
+
+    if (!editingExpense) {
+      return;
+    }
+
+    if (!editCategory) {
+      setEditError("Please select a category");
+      return;
+    }
+
+    setEditSaving(true);
+
+    try {
+      await updateExpense(editingExpense.id, {
+        description: editDescription,
+        amount: Number(editAmount),
+        category: editCategory,
+        expenseDate: editExpenseDate,
+      });
+
+      setEditingExpense(null);
+      await loadExpenses(filters, page);
+    } catch (error) {
+      if (error instanceof Error && error.message === "Unauthorized") {
+        onLogout();
+        return;
+      }
+
+      setEditError(
+        error instanceof Error ? error.message : "Unable to update expense",
+      );
+    } finally {
+      setEditSaving(false);
     }
   }
 
@@ -270,6 +335,7 @@ export default function ExpensesPage({
           <ExpenseTable
             expenses={expenses}
             loading={loading}
+            onEdit={handleEdit}
             onDelete={(id) => void handleDelete(id)}
           />
 
@@ -317,6 +383,53 @@ export default function ExpensesPage({
           )}
         </section>
       </div>
+
+      {editingExpense && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="edit-expense-title"
+        >
+          <div className="relative w-full max-w-xl">
+            <button
+              type="button"
+              onClick={handleCancelEdit}
+              className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white text-lg text-slate-400 shadow-sm transition hover:text-slate-700"
+              aria-label="Close edit dialog"
+            >
+              ×
+            </button>
+
+            <ExpenseForm
+              mode="edit"
+              description={editDescription}
+              amount={editAmount}
+              category={editCategory}
+              expenseDate={editExpenseDate}
+              error={editError}
+              onCancel={handleCancelEdit}
+              onDescriptionChange={setEditDescription}
+              onAmountChange={setEditAmount}
+              onCategoryChange={setEditCategory}
+              onExpenseDateChange={setEditExpenseDate}
+              onSubmit={handleUpdate}
+            />
+
+            <span id="edit-expense-title" className="sr-only">
+              Edit expense
+            </span>
+
+            {editSaving && (
+              <div className="pointer-events-none absolute inset-0 flex items-end justify-center pb-5">
+                <span className="rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-lg">
+                  Saving changes...
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </AppLayout>
   );
 }

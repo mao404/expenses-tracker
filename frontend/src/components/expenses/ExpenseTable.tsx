@@ -4,7 +4,27 @@ import { formatCurrency } from "../../utils/formatters";
 interface ExpenseTableProps {
   expenses: Expense[];
   loading: boolean;
+  onEdit: (expense: Expense) => void;
   onDelete: (id: number) => void;
+}
+
+function EditIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      className="h-4 w-4"
+      aria-hidden="true"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="m15 5 4 4M13 7l-8 8-1 4 4-1 8-8"
+      />
+    </svg>
+  );
 }
 
 function TrashIcon() {
@@ -53,6 +73,7 @@ function ReceiptIcon() {
 export default function ExpenseTable({
   expenses,
   loading,
+  onEdit,
   onDelete,
 }: ExpenseTableProps) {
   if (loading) {
@@ -98,7 +119,7 @@ export default function ExpenseTable({
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[720px] text-left">
+        <table className="w-full min-w-[760px] text-left">
           <thead className="border-b border-slate-200 bg-slate-50">
             <tr>
               <th className="px-6 py-4 text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -154,16 +175,26 @@ export default function ExpenseTable({
                   </span>
                 </td>
 
-                <td className="px-6 py-4 text-right">
-                  <button
-                    type="button"
-                    onClick={() => onDelete(expense.id)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-transparent px-3 py-2 text-xs font-semibold text-red-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
-                    aria-label={`Delete ${expense.description}`}
-                  >
-                    <TrashIcon />
-                    Delete
-                  </button>
+                <td className="px-6 py-4">
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onEdit(expense)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+                    >
+                      <EditIcon />
+                      Edit
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onDelete(expense.id)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-transparent px-3 py-2 text-xs font-semibold text-red-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                    >
+                      <TrashIcon />
+                      Delete
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}

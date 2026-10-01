@@ -10,6 +10,8 @@ interface ExpenseFormProps {
   category: ExpenseCategory | "";
   expenseDate: string;
   error: string;
+  mode?: "create" | "edit";
+  onCancel?: () => void;
   onDescriptionChange: (value: string) => void;
   onAmountChange: (value: string) => void;
   onCategoryChange: (value: ExpenseCategory) => void;
@@ -28,6 +30,25 @@ function PlusIcon() {
       aria-hidden="true"
     >
       <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+function EditIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      className="h-5 w-5"
+      aria-hidden="true"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="m15 5 4 4M13 7l-8 8-1 4 4-1 8-8"
+      />
     </svg>
   );
 }
@@ -53,29 +74,37 @@ export default function ExpenseForm({
   category,
   expenseDate,
   error,
+  mode = "create",
+  onCancel,
   onDescriptionChange,
   onAmountChange,
   onCategoryChange,
   onExpenseDateChange,
   onSubmit,
 }: ExpenseFormProps) {
+  const isEdit = mode === "edit";
+
   return (
     <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="border-b border-slate-100 bg-gradient-to-r from-blue-50 to-indigo-50 px-6 py-5">
         <div className="flex items-start gap-4">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-600/20">
-            <PlusIcon />
+            {isEdit ? <EditIcon /> : <PlusIcon />}
           </div>
 
           <div>
-            <p className="text-sm font-semibold text-blue-600">New expense</p>
+            <p className="text-sm font-semibold text-blue-600">
+              {isEdit ? "Edit expense" : "New expense"}
+            </p>
 
             <h2 className="mt-1 text-xl font-bold text-slate-900">
-              Add a transaction
+              {isEdit ? "Update transaction" : "Add a transaction"}
             </h2>
 
             <p className="mt-1 text-sm leading-5 text-slate-500">
-              Record a new expense and keep your finances up to date.
+              {isEdit
+                ? "Update the information for this expense."
+                : "Record a new expense and keep your finances up to date."}
             </p>
           </div>
         </div>
@@ -191,13 +220,30 @@ export default function ExpenseForm({
           </div>
         )}
 
-        <button
-          type="submit"
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/10 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200"
+        <div
+          className={`flex flex-col-reverse gap-3 ${
+            isEdit ? "sm:flex-row" : ""
+          }`}
         >
-          <PlusIcon />
-          Create expense
-        </button>
+          {isEdit && onCancel && (
+            <button
+              type="button"
+              onClick={onCancel}
+              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 sm:flex-1"
+            >
+              Cancel
+            </button>
+          )}
+
+          <button
+            type="submit"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/10 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200"
+          >
+            {isEdit ? <EditIcon /> : <PlusIcon />}
+
+            {isEdit ? "Save changes" : "Create expense"}
+          </button>
+        </div>
       </form>
     </article>
   );
