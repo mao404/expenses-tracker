@@ -1,10 +1,12 @@
 import type { Expense } from "../../types/expense";
 import { formatCurrency } from "../../utils/formatters";
 
-interface ExpenseListProps {
+interface RecentExpensesProps {
   expenses: Expense[];
   loading: boolean;
+  totalElements: number;
   onDelete: (id: number) => void;
+  onViewAll: () => void;
 }
 
 function ReceiptIcon() {
@@ -50,45 +52,69 @@ function TrashIcon() {
   );
 }
 
-export default function ExpenseList({
+function ArrowRightIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      className="h-4 w-4"
+      aria-hidden="true"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M5 12h14M13 6l6 6-6 6"
+      />
+    </svg>
+  );
+}
+
+export default function RecentExpenses({
   expenses,
   loading,
+  totalElements,
   onDelete,
-}: ExpenseListProps) {
+  onViewAll,
+}: RecentExpensesProps) {
   return (
     <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div className="border-b border-slate-100 px-6 py-5">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
-              <ReceiptIcon />
-            </div>
-
-            <div>
-              <p className="text-sm font-semibold text-blue-600">
-                Transactions
-              </p>
-
-              <h2 className="mt-1 text-xl font-bold text-slate-900">
-                Recent expenses
-              </h2>
-
-              <p className="mt-1 text-sm leading-5 text-slate-500">
-                Your latest recorded transactions.
-              </p>
-            </div>
+      <div className="flex flex-col gap-4 border-b border-slate-100 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-4">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+            <ReceiptIcon />
           </div>
 
-          <span className="shrink-0 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">
-            {expenses.length} total
-          </span>
+          <div>
+            <p className="text-sm font-semibold text-blue-600">Transactions</p>
+
+            <h2 className="mt-1 text-xl font-bold text-slate-900">
+              Recent expenses
+            </h2>
+
+            <p className="mt-1 text-sm leading-5 text-slate-500">
+              Your five most recent transactions.
+            </p>
+          </div>
         </div>
+
+        {totalElements > 5 && (
+          <button
+            type="button"
+            onClick={onViewAll}
+            className="flex w-fit items-center gap-2 rounded-xl border border-blue-100 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:border-blue-200 hover:bg-blue-100"
+          >
+            View all
+            <ArrowRightIcon />
+          </button>
+        )}
       </div>
 
       <div className="p-6">
         {loading ? (
           <div className="space-y-3">
-            {Array.from({ length: 4 }).map((_, index) => (
+            {Array.from({ length: 5 }).map((_, index) => (
               <div
                 key={index}
                 className="animate-pulse rounded-xl border border-slate-100 p-4"
@@ -115,7 +141,7 @@ export default function ExpenseList({
             </p>
 
             <p className="mx-auto mt-1 max-w-xs text-sm leading-5 text-slate-500">
-              Create your first expense using the form and it will appear here.
+              Create your first expense and it will appear here.
             </p>
           </div>
         ) : (
@@ -137,11 +163,9 @@ export default function ExpenseList({
                       </span>
                     </div>
 
-                    <div className="mt-2 flex items-center gap-2 text-xs text-slate-500">
-                      <span>{expense.expenseDate}</span>
-                      <span>•</span>
-                      <span>#{expense.id}</span>
-                    </div>
+                    <p className="mt-2 text-xs text-slate-500">
+                      {expense.expenseDate}
+                    </p>
                   </div>
 
                   <div className="flex items-center justify-between gap-4 sm:justify-end">

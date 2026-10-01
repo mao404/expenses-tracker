@@ -2,12 +2,9 @@ import { useEffect, useState } from "react";
 import type { SyntheticEvent } from "react";
 
 import AppLayout from "../components/layout/AppLayout";
-import ExpenseForm from "../components/expenses/ExpenseForm";
-import ExpenseList from "../components/expenses/ExpenseList";
 import ExpenseFilters from "../components/expenses/ExpenseFilters";
-import StatCard from "../components/dashboard/StatCard";
+import ExpenseTable from "../components/expenses/ExpenseTable";
 import {
-  createExpense,
   deleteExpense,
   getExpenses,
   type ExpenseFilters as ExpenseFiltersParams,
@@ -15,11 +12,15 @@ import {
 import type { Expense } from "../types/expense";
 import type { ExpenseCategory } from "../constants/expenseCategories";
 import type { ExpenseFilterValues } from "../components/expenses/ExpenseFilters";
+import type { AppView } from "../types/navigation";
 import { formatCurrency } from "../utils/formatters";
 
 interface ExpensesPageProps {
   onLogout: () => void;
+  onNavigate: (view: AppView) => void;
 }
+
+const PAGE_SIZE = 20;
 
 const DEFAULT_FILTERS: ExpenseFilterValues = {
   category: "",
@@ -28,24 +29,30 @@ const DEFAULT_FILTERS: ExpenseFilterValues = {
   sort: "expenseDate,desc",
 };
 
-export default function ExpensesPage({ onLogout }: ExpensesPageProps) {
+export default function ExpensesPage({
+  onLogout,
+  onNavigate,
+}: ExpensesPageProps) {
   const [expenses, setExpenses] = useState<Expense[]>([]);
-  const [description, setDescription] = useState("");
-  const [amount, setAmount] = useState("");
-  const [category, setCategory] = useState<ExpenseCategory | "">("");
-  const [expenseDate, setExpenseDate] = useState("");
+  const [filters, setFilters] = useState<ExpenseFilterValues>(DEFAULT_FILTERS);
+
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
-  const [filters, setFilters] = useState<ExpenseFilterValues>(DEFAULT_FILTERS);
+  const [page, setPage] = useState(0);
+  const [totalElements, setTotalElements] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
 
-  async function loadExpenses(filterValues: ExpenseFilterValues = filters) {
+  async function loadExpenses(
+    filterValues: ExpenseFilterValues = filters,
+    requestedPage = page,
+  ) {
     setError("");
     setLoading(true);
 
     const params: ExpenseFiltersParams = {
-      page: 0,
-      size: 20,
+      page: requestedPage,
+      size: PAGE_SIZE,
       sort: filterValues.sort,
     };
 
@@ -63,7 +70,11 @@ export default function ExpensesPage({ onLogout }: ExpensesPageProps) {
 
     try {
       const response = await getExpenses(params);
+
       setExpenses(response.data);
+      setPage(response.page);
+      setTotalElements(response.totalElements);
+      setTotalPages(response.totalPages);
     } catch (error) {
       if (error instanceof Error && error.message === "Unauthorized") {
         onLogout();
@@ -79,49 +90,43 @@ export default function ExpensesPage({ onLogout }: ExpensesPageProps) {
   }
 
   useEffect(() => {
-    void loadExpenses(DEFAULT_FILTERS);
+    void loadExpenses(DEFAULT_FILTERS, 0);
   }, []);
 
-  async function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
+  function handleApplyFilters(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    setError("");
-
-    if (!category) {
-      setError("Please select a category");
+    if (filters.from && filters.to && filters.from > filters.to) {
+      setError("The start date cannot be later than the end date.");
       return;
     }
 
-    try {
-      await createExpense({
-        description,
-        amount: Number(amount),
-        category,
-        expenseDate,
-      });
+    setPage(0);
+    void loadExpenses(filters, 0);
+  }
 
-      setDescription("");
-      setAmount("");
-      setCategory("");
-      setExpenseDate("");
+  function handleClearFilters() {
+    setFilters(DEFAULT_FILTERS);
+    setPage(0);
+    void loadExpenses(DEFAULT_FILTERS, 0);
+  }
 
-      await loadExpenses();
-    } catch (error) {
-      if (error instanceof Error && error.message === "Unauthorized") {
-        onLogout();
-        return;
-      }
-
-      setError(
-        error instanceof Error ? error.message : "Unable to create expense",
-      );
+  function handlePageChange(nextPage: number) {
+    if (nextPage < 0 || nextPage >= totalPages || nextPage === page) {
+      return;
     }
+
+    setPage(nextPage);
+    void loadExpenses(filters, nextPage);
   }
 
   async function handleDelete(id: number) {
     try {
       await deleteExpense(id);
-      await loadExpenses();
+
+      const nextPage = expenses.length === 1 && page > 0 ? page - 1 : page;
+
+      await loadExpenses(filters, nextPage);
     } catch (error) {
       if (error instanceof Error && error.message === "Unauthorized") {
         onLogout();
@@ -134,80 +139,95 @@ export default function ExpensesPage({ onLogout }: ExpensesPageProps) {
     }
   }
 
-  function handleApplyFilters(event: SyntheticEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    if (filters.from && filters.to && filters.from > filters.to) {
-      setError("The start date cannot be later than the end date.");
-      return;
-    }
-
-    void loadExpenses(filters);
-  }
-
-  function handleClearFilters() {
-    setFilters(DEFAULT_FILTERS);
-    void loadExpenses(DEFAULT_FILTERS);
-  }
-
-  const totalAmount = expenses.reduce(
+  const pageTotal = expenses.reduce(
     (total, expense) => total + Number(expense.amount),
     0,
   );
 
-  const averageAmount = expenses.length > 0 ? totalAmount / expenses.length : 0;
-
   return (
-    <AppLayout onLogout={onLogout}>
-      <div id="expenses" className="space-y-8">
+    <AppLayout
+      activeView="expenses"
+      onNavigate={onNavigate}
+      onLogout={onLogout}
+    >
+      <div className="space-y-8">
         <section>
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
+              <button
+                type="button"
+                onClick={() => onNavigate("dashboard")}
+                className="mb-4 text-sm font-semibold text-blue-600 transition hover:text-blue-700"
+              >
+                ← Back to dashboard
+              </button>
+
               <div className="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-                Personal finance
+                Expense management
               </div>
 
               <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-                Your expenses
+                All expenses
               </h1>
 
               <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-                Keep track of your spending and manage your personal expenses
-                from one place.
+                Filter, review and manage all of your recorded transactions.
               </p>
             </div>
 
             <button
               type="button"
-              onClick={() => void loadExpenses()}
-              className="inline-flex w-fit items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
+              onClick={() => onNavigate("dashboard")}
+              className="w-fit rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/10 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200"
             >
-              Refresh
+              + New expense
             </button>
           </div>
         </section>
 
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <StatCard
-            type="money"
-            label="Total spent"
-            value={formatCurrency(totalAmount)}
-            description="Across your current expenses"
-          />
+          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p className="text-sm font-medium text-slate-500">
+              Matching transactions
+            </p>
 
-          <StatCard
-            type="count"
-            label="Transactions"
-            value={String(expenses.length)}
-            description="Expenses currently loaded"
-          />
+            <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
+              {totalElements}
+            </p>
 
-          <StatCard
-            type="average"
-            label="Average expense"
-            value={formatCurrency(averageAmount)}
-            description="Average amount per transaction"
-          />
+            <p className="mt-2 text-xs text-slate-500">
+              Results matching the current filters
+            </p>
+          </article>
+
+          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p className="text-sm font-medium text-slate-500">
+              Current page total
+            </p>
+
+            <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
+              {formatCurrency(pageTotal)}
+            </p>
+
+            <p className="mt-2 text-xs text-slate-500">
+              Total amount on this page
+            </p>
+          </article>
+
+          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p className="text-sm font-medium text-slate-500">Page</p>
+
+            <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
+              {totalPages === 0 ? 0 : page + 1}{" "}
+              <span className="text-lg font-medium text-slate-400">
+                / {totalPages}
+              </span>
+            </p>
+
+            <p className="mt-2 text-xs text-slate-500">
+              {PAGE_SIZE} results per page
+            </p>
+          </article>
         </section>
 
         <section>
@@ -219,7 +239,7 @@ export default function ExpensesPage({ onLogout }: ExpensesPageProps) {
           />
         </section>
 
-        {error && !loading && (
+        {error && (
           <div
             role="alert"
             className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
@@ -228,25 +248,73 @@ export default function ExpensesPage({ onLogout }: ExpensesPageProps) {
           </div>
         )}
 
-        <section className="grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-          <ExpenseForm
-            description={description}
-            amount={amount}
-            category={category}
-            expenseDate={expenseDate}
-            error=""
-            onDescriptionChange={setDescription}
-            onAmountChange={setAmount}
-            onCategoryChange={setCategory}
-            onExpenseDateChange={setExpenseDate}
-            onSubmit={handleSubmit}
-          />
+        <section>
+          <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-xl font-bold text-slate-900">Transactions</h2>
 
-          <ExpenseList
+              <p className="text-sm text-slate-500">
+                Showing page {totalPages === 0 ? 0 : page + 1} of {totalPages}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => void loadExpenses()}
+              className="w-fit rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+            >
+              Refresh
+            </button>
+          </div>
+
+          <ExpenseTable
             expenses={expenses}
             loading={loading}
             onDelete={(id) => void handleDelete(id)}
           />
+
+          {!loading && totalPages > 1 && (
+            <div className="mt-5 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-slate-500">
+                Showing{" "}
+                <span className="font-semibold text-slate-700">
+                  {page * PAGE_SIZE + 1}
+                </span>{" "}
+                to{" "}
+                <span className="font-semibold text-slate-700">
+                  {Math.min((page + 1) * PAGE_SIZE, totalElements)}
+                </span>{" "}
+                of{" "}
+                <span className="font-semibold text-slate-700">
+                  {totalElements}
+                </span>
+              </p>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={page === 0}
+                  onClick={() => handlePageChange(page - 1)}
+                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  ← Previous
+                </button>
+
+                <span className="rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700">
+                  {page + 1} / {totalPages}
+                </span>
+
+                <button
+                  type="button"
+                  disabled={page >= totalPages - 1}
+                  onClick={() => handlePageChange(page + 1)}
+                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Next →
+                </button>
+              </div>
+            </div>
+          )}
         </section>
       </div>
     </AppLayout>

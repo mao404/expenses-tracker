@@ -1,0 +1,218 @@
+import { useEffect, useState } from "react";
+import type { SyntheticEvent } from "react";
+
+import AppLayout from "../components/layout/AppLayout";
+import StatCard from "../components/dashboard/StatCard";
+import ExpenseForm from "../components/expenses/ExpenseForm";
+import RecentExpenses from "../components/expenses/RecentExpenses";
+import { createExpense, deleteExpense, getExpenses } from "../services/api";
+import type { Expense } from "../types/expense";
+import type { ExpenseCategory } from "../constants/expenseCategories";
+import type { AppView } from "../types/navigation";
+import { formatCurrency } from "../utils/formatters";
+
+interface DashboardPageProps {
+  onLogout: () => void;
+  onNavigate: (view: AppView) => void;
+}
+
+const RECENT_EXPENSES_SIZE = 5;
+
+export default function DashboardPage({
+  onLogout,
+  onNavigate,
+}: DashboardPageProps) {
+  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [totalElements, setTotalElements] = useState(0);
+
+  const [description, setDescription] = useState("");
+  const [amount, setAmount] = useState("");
+  const [category, setCategory] = useState<ExpenseCategory | "">("");
+  const [expenseDate, setExpenseDate] = useState("");
+
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  async function loadRecentExpenses() {
+    setError("");
+    setLoading(true);
+
+    try {
+      const response = await getExpenses({
+        page: 0,
+        size: RECENT_EXPENSES_SIZE,
+        sort: "expenseDate,desc",
+      });
+
+      setExpenses(response.data);
+      setTotalElements(response.totalElements);
+    } catch (error) {
+      if (error instanceof Error && error.message === "Unauthorized") {
+        onLogout();
+        return;
+      }
+
+      setError(
+        error instanceof Error ? error.message : "Unable to load expenses",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    void loadRecentExpenses();
+  }, []);
+
+  async function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+
+    if (!category) {
+      setError("Please select a category");
+      return;
+    }
+
+    try {
+      await createExpense({
+        description,
+        amount: Number(amount),
+        category,
+        expenseDate,
+      });
+
+      setDescription("");
+      setAmount("");
+      setCategory("");
+      setExpenseDate("");
+
+      await loadRecentExpenses();
+    } catch (error) {
+      if (error instanceof Error && error.message === "Unauthorized") {
+        onLogout();
+        return;
+      }
+
+      setError(
+        error instanceof Error ? error.message : "Unable to create expense",
+      );
+    }
+  }
+
+  async function handleDelete(id: number) {
+    try {
+      await deleteExpense(id);
+      await loadRecentExpenses();
+    } catch (error) {
+      if (error instanceof Error && error.message === "Unauthorized") {
+        onLogout();
+        return;
+      }
+
+      setError(
+        error instanceof Error ? error.message : "Unable to delete expense",
+      );
+    }
+  }
+
+  const recentTotal = expenses.reduce(
+    (total, expense) => total + Number(expense.amount),
+    0,
+  );
+
+  const recentAverage = expenses.length > 0 ? recentTotal / expenses.length : 0;
+
+  return (
+    <AppLayout
+      activeView="dashboard"
+      onNavigate={onNavigate}
+      onLogout={onLogout}
+    >
+      <div className="space-y-8">
+        <section>
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <div className="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                Personal finance
+              </div>
+
+              <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+                Dashboard
+              </h1>
+
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+                Keep an eye on your recent spending and quickly add new
+                expenses.
+              </p>
+            </div>
+
+            {totalElements > 5 && (
+              <button
+                type="button"
+                onClick={() => onNavigate("expenses")}
+                className="w-fit rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
+              >
+                Manage all expenses
+              </button>
+            )}
+          </div>
+        </section>
+
+        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <StatCard
+            type="money"
+            label="Recent total"
+            value={formatCurrency(recentTotal)}
+            description="Total across your five latest expenses"
+          />
+
+          <StatCard
+            type="count"
+            label="Transactions"
+            value={String(totalElements)}
+            description="Total expenses in your account"
+          />
+
+          <StatCard
+            type="average"
+            label="Recent average"
+            value={formatCurrency(recentAverage)}
+            description="Average across your latest expenses"
+          />
+        </section>
+
+        {error && (
+          <div
+            role="alert"
+            className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+          >
+            {error}
+          </div>
+        )}
+
+        <section className="grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+          <ExpenseForm
+            description={description}
+            amount={amount}
+            category={category}
+            expenseDate={expenseDate}
+            error=""
+            onDescriptionChange={setDescription}
+            onAmountChange={setAmount}
+            onCategoryChange={setCategory}
+            onExpenseDateChange={setExpenseDate}
+            onSubmit={handleSubmit}
+          />
+
+          <RecentExpenses
+            expenses={expenses}
+            loading={loading}
+            totalElements={totalElements}
+            onDelete={(id) => void handleDelete(id)}
+            onViewAll={() => onNavigate("expenses")}
+          />
+        </section>
+      </div>
+    </AppLayout>
+  );
+}

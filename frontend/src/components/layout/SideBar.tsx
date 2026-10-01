@@ -1,4 +1,8 @@
+import type { AppView } from "../../types/navigation";
+
 interface SidebarProps {
+  activeView: AppView;
+  onNavigate: (view: AppView) => void;
   onLogout: () => void;
 }
 
@@ -22,6 +26,24 @@ function ReceiptIcon() {
         strokeLinejoin="round"
         d="M9 8h6M9 12h6M9 16h3"
       />
+    </svg>
+  );
+}
+
+function DashboardIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      className="h-5 w-5"
+      aria-hidden="true"
+    >
+      <rect x="4" y="4" width="6" height="6" rx="1" />
+      <rect x="14" y="4" width="6" height="6" rx="1" />
+      <rect x="4" y="14" width="6" height="6" rx="1" />
+      <rect x="14" y="14" width="6" height="6" rx="1" />
     </svg>
   );
 }
@@ -74,7 +96,11 @@ function WalletIcon() {
   );
 }
 
-export default function Sidebar({ onLogout }: SidebarProps) {
+export default function Sidebar({
+  activeView,
+  onNavigate,
+  onLogout,
+}: SidebarProps) {
   return (
     <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white md:flex md:flex-col">
       <div className="border-b border-slate-200 px-6 py-6">
@@ -96,36 +122,36 @@ export default function Sidebar({ onLogout }: SidebarProps) {
           Menu
         </p>
 
-        <div className="mt-3">
-          <a
-            href="#expenses"
-            className="flex items-center gap-3 rounded-xl bg-blue-50 px-3 py-3 text-sm font-semibold text-blue-700 transition"
+        <div className="mt-3 space-y-1">
+          <button
+            type="button"
+            onClick={() => onNavigate("dashboard")}
+            className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition ${
+              activeView === "dashboard"
+                ? "bg-blue-50 text-blue-700"
+                : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+            }`}
+          >
+            <DashboardIcon />
+            Dashboard
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigate("expenses")}
+            className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition ${
+              activeView === "expenses"
+                ? "bg-blue-50 text-blue-700"
+                : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+            }`}
           >
             <ReceiptIcon />
             Expenses
-          </a>
+          </button>
         </div>
       </nav>
 
       <div className="border-t border-slate-200 p-4">
-        <div className="mb-3 rounded-xl bg-slate-50 px-4 py-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
-              ET
-            </div>
-
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-slate-800">
-                Personal account
-              </p>
-
-              <p className="truncate text-xs text-slate-500">
-                Expense management
-              </p>
-            </div>
-          </div>
-        </div>
-
         <button
           type="button"
           onClick={onLogout}

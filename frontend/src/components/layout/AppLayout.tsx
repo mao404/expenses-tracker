@@ -1,16 +1,29 @@
 import type { ReactNode } from "react";
-import Sidebar from "./SideBar";
+
+import Sidebar from "./Sidebar";
+import type { AppView } from "../../types/navigation";
 
 interface AppLayoutProps {
   children: ReactNode;
+  activeView: AppView;
+  onNavigate: (view: AppView) => void;
   onLogout: () => void;
 }
 
-export default function AppLayout({ children, onLogout }: AppLayoutProps) {
+export default function AppLayout({
+  children,
+  activeView,
+  onNavigate,
+  onLogout,
+}: AppLayoutProps) {
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
       <div className="flex min-h-screen">
-        <Sidebar onLogout={onLogout} />
+        <Sidebar
+          activeView={activeView}
+          onNavigate={onNavigate}
+          onLogout={onLogout}
+        />
 
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="border-b border-slate-200 bg-white md:hidden">
@@ -20,7 +33,9 @@ export default function AppLayout({ children, onLogout }: AppLayoutProps) {
                   Expense Tracker
                 </p>
 
-                <h1 className="text-lg font-bold text-slate-900">Expenses</h1>
+                <h1 className="text-lg font-bold text-slate-900">
+                  {activeView === "dashboard" ? "Dashboard" : "All expenses"}
+                </h1>
               </div>
 
               <button
