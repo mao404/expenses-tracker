@@ -5,6 +5,7 @@ import StatCard from "../components/dashboard/StatCard";
 import ExpenseForm from "../components/expenses/ExpenseForm";
 import RecentExpenses from "../components/expenses/RecentExpenses";
 import ConfirmDialog from "../components/common/ConfirmDialog";
+import { useToast } from "../context/ToastContext";
 import { createExpense, deleteExpense, getExpenses } from "../services/api";
 import type { Expense } from "../types/expense";
 import type { ExpenseCategory } from "../constants/expenseCategories";
@@ -22,6 +23,8 @@ export default function DashboardPage({
   onLogout,
   onNavigate,
 }: DashboardPageProps) {
+  const { showToast } = useToast();
+
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [totalElements, setTotalElements] = useState(0);
   const [description, setDescription] = useState("");
@@ -30,7 +33,6 @@ export default function DashboardPage({
   const [expenseDate, setExpenseDate] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-
   const [deletingExpenseId, setDeletingExpenseId] = useState<number | null>(
     null,
   );
@@ -89,6 +91,8 @@ export default function DashboardPage({
       setCategory("");
       setExpenseDate("");
 
+      showToast("Expense created successfully");
+
       await loadRecentExpenses();
     } catch (error) {
       if (error instanceof Error && error.message === "Unauthorized") {
@@ -119,6 +123,8 @@ export default function DashboardPage({
       setDeleteError("");
 
       await loadRecentExpenses();
+
+      showToast("Expense deleted successfully");
     } catch (error) {
       if (error instanceof Error && error.message === "Unauthorized") {
         setDeletingExpenseId(null);

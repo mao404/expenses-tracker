@@ -1,4 +1,5 @@
 import type { Expense } from "../../types/expense";
+
 import { formatCurrency } from "../../utils/formatters";
 
 interface RecentExpensesProps {
@@ -78,6 +79,8 @@ export default function RecentExpenses({
   onDelete,
   onViewAll,
 }: RecentExpensesProps) {
+  const initialLoading = loading && expenses.length === 0;
+
   return (
     <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="flex flex-col gap-4 border-b border-slate-100 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
@@ -112,7 +115,7 @@ export default function RecentExpenses({
       </div>
 
       <div className="p-6">
-        {loading ? (
+        {initialLoading ? (
           <div className="space-y-3">
             {Array.from({ length: 5 }).map((_, index) => (
               <div
@@ -145,47 +148,56 @@ export default function RecentExpenses({
             </p>
           </div>
         ) : (
-          <div className="space-y-3">
-            {expenses.map((expense) => (
-              <article
-                key={expense.id}
-                className="group rounded-xl border border-slate-200 p-4 transition hover:-translate-y-0.5 hover:border-blue-200 hover:bg-blue-50/30 hover:shadow-sm"
-              >
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="truncate text-sm font-semibold text-slate-900">
-                        {expense.description}
-                      </h3>
+          <div className="relative">
+            <div className="space-y-3">
+              {expenses.map((expense) => (
+                <article
+                  key={expense.id}
+                  className="group rounded-xl border border-slate-200 p-4 transition hover:-translate-y-0.5 hover:border-blue-200 hover:bg-blue-50/30 hover:shadow-sm"
+                >
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="truncate text-sm font-semibold text-slate-900">
+                          {expense.description}
+                        </h3>
 
-                      <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
-                        {expense.category}
-                      </span>
+                        <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
+                          {expense.category}
+                        </span>
+                      </div>
+
+                      <p className="mt-2 text-xs text-slate-500">
+                        {expense.expenseDate}
+                      </p>
                     </div>
 
-                    <p className="mt-2 text-xs text-slate-500">
-                      {expense.expenseDate}
-                    </p>
-                  </div>
+                    <div className="flex items-center justify-between gap-4 sm:justify-end">
+                      <strong className="text-base font-bold text-slate-900">
+                        {formatCurrency(Number(expense.amount))}
+                      </strong>
 
-                  <div className="flex items-center justify-between gap-4 sm:justify-end">
-                    <strong className="text-base font-bold text-slate-900">
-                      {formatCurrency(Number(expense.amount))}
-                    </strong>
-
-                    <button
-                      type="button"
-                      onClick={() => onDelete(expense.id)}
-                      className="flex items-center gap-1.5 rounded-lg border border-transparent px-2.5 py-2 text-xs font-semibold text-red-500 opacity-100 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 sm:opacity-0 sm:group-hover:opacity-100"
-                      aria-label={`Delete ${expense.description}`}
-                    >
-                      <TrashIcon />
-                      Delete
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => onDelete(expense.id)}
+                        className="flex items-center gap-1.5 rounded-lg border border-transparent px-2.5 py-2 text-xs font-semibold text-red-500 opacity-100 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 sm:opacity-0 sm:group-hover:opacity-100"
+                        aria-label={`Delete ${expense.description}`}
+                      >
+                        <TrashIcon />
+                        Delete
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              ))}
+            </div>
+
+            {loading && (
+              <div
+                className="pointer-events-none absolute inset-0 rounded-xl bg-white/30 backdrop-blur-[1px]"
+                aria-hidden="true"
+              />
+            )}
           </div>
         )}
       </div>

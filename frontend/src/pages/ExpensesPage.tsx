@@ -18,6 +18,7 @@ import type { Expense } from "../types/expense";
 import type { ExpenseCategory } from "../constants/expenseCategories";
 import type { ExpenseFilterValues } from "../components/expenses/ExpenseFilters";
 import type { AppView } from "../types/navigation";
+import { useToast } from "../context/ToastContext";
 
 import { formatCurrency } from "../utils/formatters";
 
@@ -39,6 +40,8 @@ export default function ExpensesPage({
   onLogout,
   onNavigate,
 }: ExpensesPageProps) {
+  const { showToast } = useToast();
+
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [filters, setFilters] = useState<ExpenseFilterValues>(DEFAULT_FILTERS);
 
@@ -159,6 +162,8 @@ export default function ExpensesPage({
       setDeleteError("");
 
       await loadExpenses(filters, nextPage);
+
+      showToast("Expense deleted successfully");
     } catch (error) {
       if (error instanceof Error && error.message === "Unauthorized") {
         setDeletingExpenseId(null);
@@ -216,7 +221,10 @@ export default function ExpensesPage({
       });
 
       setEditingExpense(null);
+
       await loadExpenses(filters, page);
+
+      showToast("Expense updated successfully");
     } catch (error) {
       if (error instanceof Error && error.message === "Unauthorized") {
         onLogout();
