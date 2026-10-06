@@ -2,19 +2,23 @@ import { useEffect, useState } from "react";
 import type { SyntheticEvent } from "react";
 
 import AppLayout from "../components/layout/AppLayout";
+import ConfirmDialog from "../components/common/ConfirmDialog";
 import ExpenseFilters from "../components/expenses/ExpenseFilters";
 import ExpenseTable from "../components/expenses/ExpenseTable";
 import ExpenseForm from "../components/expenses/ExpenseForm";
+
 import {
   deleteExpense,
   getExpenses,
   updateExpense,
   type ExpenseFilters as ExpenseFiltersParams,
 } from "../services/api";
+
 import type { Expense } from "../types/expense";
 import type { ExpenseCategory } from "../constants/expenseCategories";
 import type { ExpenseFilterValues } from "../components/expenses/ExpenseFilters";
 import type { AppView } from "../types/navigation";
+
 import { formatCurrency } from "../utils/formatters";
 
 interface ExpensesPageProps {
@@ -53,6 +57,11 @@ export default function ExpensesPage({
   const [editExpenseDate, setEditExpenseDate] = useState("");
   const [editError, setEditError] = useState("");
   const [editSaving, setEditSaving] = useState(false);
+
+  const [deletingExpenseId, setDeletingExpenseId] = useState<number | null>(
+    null,
+  );
+  const [deleteError, setDeleteError] = useState("");
 
   async function loadExpenses(
     filterValues: ExpenseFilterValues = filters,
@@ -131,23 +140,41 @@ export default function ExpensesPage({
     void loadExpenses(filters, nextPage);
   }
 
-  async function handleDelete(id: number) {
+  function handleDelete(id: number) {
+    setDeleteError("");
+    setDeletingExpenseId(id);
+  }
+
+  async function confirmDelete() {
+    if (deletingExpenseId === null) {
+      return;
+    }
+
     try {
-      await deleteExpense(id);
+      await deleteExpense(deletingExpenseId);
 
       const nextPage = expenses.length === 1 && page > 0 ? page - 1 : page;
+
+      setDeletingExpenseId(null);
+      setDeleteError("");
 
       await loadExpenses(filters, nextPage);
     } catch (error) {
       if (error instanceof Error && error.message === "Unauthorized") {
+        setDeletingExpenseId(null);
         onLogout();
         return;
       }
 
-      setError(
+      setDeleteError(
         error instanceof Error ? error.message : "Unable to delete expense",
       );
     }
+  }
+
+  function handleCancelDelete() {
+    setDeletingExpenseId(null);
+    setDeleteError("");
   }
 
   function handleEdit(expense: Expense) {
@@ -336,7 +363,7 @@ export default function ExpensesPage({
             expenses={expenses}
             loading={loading}
             onEdit={handleEdit}
-            onDelete={(id) => void handleDelete(id)}
+            onDelete={handleDelete}
           />
 
           {!loading && totalPages > 1 && (
@@ -430,6 +457,17 @@ export default function ExpensesPage({
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={deletingExpenseId !== null}
+        title="Delete expense?"
+        message="This action cannot be undone. Are you sure you want to delete this expense?"
+        confirmLabel="Delete expense"
+        cancelLabel="Cancel"
+        error={deleteError}
+        onConfirm={() => void confirmDelete()}
+        onCancel={handleCancelDelete}
+      />
     </AppLayout>
   );
 }

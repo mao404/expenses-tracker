@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import type { SyntheticEvent } from "react";
-
 import AppLayout from "../components/layout/AppLayout";
 import StatCard from "../components/dashboard/StatCard";
 import ExpenseForm from "../components/expenses/ExpenseForm";
 import RecentExpenses from "../components/expenses/RecentExpenses";
+import ConfirmDialog from "../components/common/ConfirmDialog";
 import { createExpense, deleteExpense, getExpenses } from "../services/api";
 import type { Expense } from "../types/expense";
 import type { ExpenseCategory } from "../constants/expenseCategories";
@@ -24,14 +24,17 @@ export default function DashboardPage({
 }: DashboardPageProps) {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [totalElements, setTotalElements] = useState(0);
-
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState<ExpenseCategory | "">("");
   const [expenseDate, setExpenseDate] = useState("");
-
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+
+  const [deletingExpenseId, setDeletingExpenseId] = useState<number | null>(
+    null,
+  );
+  const [deleteError, setDeleteError] = useState("");
 
   async function loadRecentExpenses() {
     setError("");
@@ -99,20 +102,39 @@ export default function DashboardPage({
     }
   }
 
-  async function handleDelete(id: number) {
+  function handleDelete(id: number) {
+    setDeleteError("");
+    setDeletingExpenseId(id);
+  }
+
+  async function confirmDelete() {
+    if (deletingExpenseId === null) {
+      return;
+    }
+
     try {
-      await deleteExpense(id);
+      await deleteExpense(deletingExpenseId);
+
+      setDeletingExpenseId(null);
+      setDeleteError("");
+
       await loadRecentExpenses();
     } catch (error) {
       if (error instanceof Error && error.message === "Unauthorized") {
+        setDeletingExpenseId(null);
         onLogout();
         return;
       }
 
-      setError(
+      setDeleteError(
         error instanceof Error ? error.message : "Unable to delete expense",
       );
     }
+  }
+
+  function handleCancelDelete() {
+    setDeletingExpenseId(null);
+    setDeleteError("");
   }
 
   const recentTotal = expenses.reduce(
@@ -208,11 +230,22 @@ export default function DashboardPage({
             expenses={expenses}
             loading={loading}
             totalElements={totalElements}
-            onDelete={(id) => void handleDelete(id)}
+            onDelete={handleDelete}
             onViewAll={() => onNavigate("expenses")}
           />
         </section>
       </div>
+
+      <ConfirmDialog
+        open={deletingExpenseId !== null}
+        title="Delete expense?"
+        message="This action cannot be undone. Are you sure you want to delete this expense?"
+        confirmLabel="Delete expense"
+        cancelLabel="Cancel"
+        error={deleteError}
+        onConfirm={() => void confirmDelete()}
+        onCancel={handleCancelDelete}
+      />
     </AppLayout>
   );
 }
