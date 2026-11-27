@@ -1,1 +1,1 @@
-export type AppView = "dashboard" | "expenses";
+export type AppView = "dashboard" | "expenses" | "statistics";

@@ -3,6 +3,7 @@ import { useState } from "react";
 import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
 import ExpensesPage from "./pages/ExpensesPage";
+import StatisticsPage from "./pages/StatisticsPage";
 import type { AppView } from "./types/navigation";
 
 function App() {
@@ -40,6 +41,10 @@ function App() {
 
       {view === "expenses" && (
         <ExpensesPage onLogout={handleLogout} onNavigate={handleNavigate} />
+      )}
+
+      {view === "statistics" && (
+        <StatisticsPage onLogout={handleLogout} onNavigate={handleNavigate} />
       )}
     </>
   );

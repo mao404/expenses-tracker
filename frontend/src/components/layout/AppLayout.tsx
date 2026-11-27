@@ -35,7 +35,7 @@ export default function AppLayout({
                 </p>
 
                 <h1 className="truncate text-lg font-bold text-slate-900 dark:text-slate-100">
-                  {activeView === "dashboard" ? "Dashboard" : "All expenses"}
+                  {activeView === "dashboard" ? "Dashboard" : activeView === "statistics" ? "Statistics" : "All expenses"}
                 </h1>
               </div>
 
@@ -78,6 +78,18 @@ export default function AppLayout({
                 }`}
               >
                 Expenses
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate("statistics")}
+                className={`flex-1 rounded-xl px-3 py-2 text-center text-sm font-semibold transition ${
+                  activeView === "statistics"
+                    ? "bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+                }`}
+              >
+                Stats
               </button>
             </nav>
           </header>

@@ -73,6 +73,30 @@ function LogOutIcon() {
   );
 }
 
+function ChartIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      className="h-5 w-5"
+      aria-hidden="true"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M3 3v18h18"
+      />
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M7 16l4-5 4 3 4-6"
+      />
+    </svg>
+  );
+}
+
 function WalletIcon() {
   return (
     <svg
@@ -152,6 +176,19 @@ export default function Sidebar({
           >
             <ReceiptIcon />
             Expenses
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigate("statistics")}
+            className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition ${
+              activeView === "statistics"
+                ? "bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300"
+                : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+            }`}
+          >
+            <ChartIcon />
+            Statistics
           </button>
         </div>
       </nav>
