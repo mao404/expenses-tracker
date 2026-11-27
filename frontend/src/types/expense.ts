@@ -27,3 +27,32 @@ export interface CreateExpenseRequest {
 export interface LoginResponse {
   token: string
 }
+
+// --- Statistics ---
+
+export type StatisticsGroupBy = 'DAY' | 'WEEK' | 'MONTH'
+
+export interface StatisticsSummaryResponse {
+  totalAmount: number
+  transactionCount: number
+  averageAmount: number
+}
+
+export interface CategoryStatisticResponse {
+  category: ExpenseCategory
+  totalAmount: number
+  transactionCount: number
+  percentage: number
+}
+
+export interface DateStatisticResponse {
+  period: string
+  totalAmount: number
+  transactionCount: number
+}
+
+export interface StatisticsFilters {
+  from?: string
+  to?: string
+  groupBy?: StatisticsGroupBy
+}

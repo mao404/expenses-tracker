@@ -6,6 +6,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.validation.FieldError;
 
 import java.time.LocalDateTime;
@@ -114,6 +115,22 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
                 .status(401)
+                .body(response);
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleTypeMismatch(
+            MethodArgumentTypeMismatchException exception
+    ) {
+
+        ErrorResponse response = new ErrorResponse(
+                400,
+                "Invalid parameter value for '" + exception.getName() + "'",
+                LocalDateTime.now()
+        );
+
+        return ResponseEntity
+                .badRequest()
                 .body(response);
     }
 }

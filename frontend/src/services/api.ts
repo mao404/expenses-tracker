@@ -1,7 +1,11 @@
 import type {
+  CategoryStatisticResponse,
   CreateExpenseRequest,
+  DateStatisticResponse,
   ExpensePageResponse,
   LoginResponse,
+  StatisticsFilters,
+  StatisticsSummaryResponse,
 } from "../types/expense";
 import type { ExpenseCategory } from "../constants/expenseCategories";
 
@@ -127,4 +131,59 @@ export async function deleteExpense(id: number): Promise<void> {
   await request(`/expenses/${id}`, {
     method: "DELETE",
   });
+}
+
+export async function getStatisticsSummary(
+  filters: StatisticsFilters = {},
+): Promise<StatisticsSummaryResponse> {
+  const params = new URLSearchParams();
+
+  if (filters.from) {
+    params.set("from", filters.from);
+  }
+
+  if (filters.to) {
+    params.set("to", filters.to);
+  }
+
+  const query = params.size > 0 ? `?${params.toString()}` : "";
+  return request<StatisticsSummaryResponse>(`/statistics/summary${query}`);
+}
+
+export async function getStatisticsByCategory(
+  filters: StatisticsFilters = {},
+): Promise<CategoryStatisticResponse[]> {
+  const params = new URLSearchParams();
+
+  if (filters.from) {
+    params.set("from", filters.from);
+  }
+
+  if (filters.to) {
+    params.set("to", filters.to);
+  }
+
+  const query = params.size > 0 ? `?${params.toString()}` : "";
+  return request<CategoryStatisticResponse[]>(`/statistics/by-category${query}`);
+}
+
+export async function getStatisticsByDate(
+  filters: StatisticsFilters = {},
+): Promise<DateStatisticResponse[]> {
+  const params = new URLSearchParams();
+
+  if (filters.from) {
+    params.set("from", filters.from);
+  }
+
+  if (filters.to) {
+    params.set("to", filters.to);
+  }
+
+  if (filters.groupBy) {
+    params.set("groupBy", filters.groupBy);
+  }
+
+  const query = params.size > 0 ? `?${params.toString()}` : "";
+  return request<DateStatisticResponse[]>(`/statistics/by-date${query}`);
 }
