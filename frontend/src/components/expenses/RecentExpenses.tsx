@@ -1,6 +1,6 @@
 import type { Expense } from "../../types/expense";
 
-import { formatCurrency } from "../../utils/formatters";
+import { formatCurrency, formatDate } from "../../utils/formatters";
 
 interface RecentExpensesProps {
   expenses: Expense[];
@@ -168,7 +168,7 @@ export default function RecentExpenses({
                       </div>
 
                       <p className="mt-2 text-xs text-slate-500">
-                        {expense.expenseDate}
+                        {formatDate(expense.expenseDate)}
                       </p>
                     </div>
 

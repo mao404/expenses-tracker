@@ -1,5 +1,5 @@
 import type { Expense } from "../../types/expense";
-import { formatCurrency } from "../../utils/formatters";
+import { formatCurrency, formatDate } from "../../utils/formatters";
 
 interface ExpenseTableProps {
   expenses: Expense[];
@@ -166,7 +166,7 @@ export default function ExpenseTable({
                 </td>
 
                 <td className="px-6 py-4 text-sm text-slate-600">
-                  {expense.expenseDate}
+                  {formatDate(expense.expenseDate)}
                 </td>
 
                 <td className="px-6 py-4 text-right">
