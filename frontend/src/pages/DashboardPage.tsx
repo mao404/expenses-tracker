@@ -1,15 +1,20 @@
 import { useEffect, useState } from "react";
 import type { SyntheticEvent } from "react";
+
 import AppLayout from "../components/layout/AppLayout";
 import StatCard from "../components/dashboard/StatCard";
 import ExpenseForm from "../components/expenses/ExpenseForm";
 import RecentExpenses from "../components/expenses/RecentExpenses";
 import ConfirmDialog from "../components/common/ConfirmDialog";
+
 import { useToast } from "../context/ToastContext";
+
 import { createExpense, deleteExpense, getExpenses } from "../services/api";
+
 import type { Expense } from "../types/expense";
 import type { ExpenseCategory } from "../constants/expenseCategories";
 import type { AppView } from "../types/navigation";
+
 import { formatCurrency } from "../utils/formatters";
 
 interface DashboardPageProps {
@@ -27,19 +32,24 @@ export default function DashboardPage({
 
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [totalElements, setTotalElements] = useState(0);
+
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState<ExpenseCategory | "">("");
   const [expenseDate, setExpenseDate] = useState("");
-  const [error, setError] = useState("");
+
+  const [loadError, setLoadError] = useState("");
+  const [createError, setCreateError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [creatingExpense, setCreatingExpense] = useState(false);
+
   const [deletingExpenseId, setDeletingExpenseId] = useState<number | null>(
     null,
   );
   const [deleteError, setDeleteError] = useState("");
 
   async function loadRecentExpenses() {
-    setError("");
+    setLoadError("");
     setLoading(true);
 
     try {
@@ -57,7 +67,7 @@ export default function DashboardPage({
         return;
       }
 
-      setError(
+      setLoadError(
         error instanceof Error ? error.message : "Unable to load expenses",
       );
     } finally {
@@ -71,12 +81,14 @@ export default function DashboardPage({
 
   async function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
+    setCreateError("");
 
     if (!category) {
-      setError("Please select a category");
+      setCreateError("Please select a category");
       return;
     }
+
+    setCreatingExpense(true);
 
     try {
       await createExpense({
@@ -100,9 +112,11 @@ export default function DashboardPage({
         return;
       }
 
-      setError(
+      setCreateError(
         error instanceof Error ? error.message : "Unable to create expense",
       );
+    } finally {
+      setCreatingExpense(false);
     }
   }
 
@@ -209,22 +223,14 @@ export default function DashboardPage({
           />
         </section>
 
-        {error && (
-          <div
-            role="alert"
-            className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
-          >
-            {error}
-          </div>
-        )}
-
         <section className="grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
           <ExpenseForm
             description={description}
             amount={amount}
             category={category}
             expenseDate={expenseDate}
-            error=""
+            error={createError}
+            submitting={creatingExpense}
             onDescriptionChange={setDescription}
             onAmountChange={setAmount}
             onCategoryChange={setCategory}
@@ -232,13 +238,24 @@ export default function DashboardPage({
             onSubmit={handleSubmit}
           />
 
-          <RecentExpenses
-            expenses={expenses}
-            loading={loading}
-            totalElements={totalElements}
-            onDelete={handleDelete}
-            onViewAll={() => onNavigate("expenses")}
-          />
+          <div className="space-y-4">
+            {loadError && (
+              <div
+                role="alert"
+                className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+              >
+                {loadError}
+              </div>
+            )}
+
+            <RecentExpenses
+              expenses={expenses}
+              loading={loading}
+              totalElements={totalElements}
+              onDelete={handleDelete}
+              onViewAll={() => onNavigate("expenses")}
+            />
+          </div>
         </section>
       </div>
 

@@ -11,6 +11,7 @@ interface ExpenseFormProps {
   expenseDate: string;
   error: string;
   mode?: "create" | "edit";
+  submitting?: boolean;
   onCancel?: () => void;
   onDescriptionChange: (value: string) => void;
   onAmountChange: (value: string) => void;
@@ -75,6 +76,7 @@ export default function ExpenseForm({
   expenseDate,
   error,
   mode = "create",
+  submitting = false,
   onCancel,
   onDescriptionChange,
   onAmountChange,
@@ -111,105 +113,107 @@ export default function ExpenseForm({
       </div>
 
       <form onSubmit={onSubmit} className="space-y-5 p-6">
-        <div>
-          <label
-            htmlFor="description"
-            className="mb-2 block text-sm font-semibold text-slate-700"
-          >
-            Description
-          </label>
-
-          <input
-            id="description"
-            value={description}
-            onChange={(event) => onDescriptionChange(event.target.value)}
-            placeholder="Lunch with coworkers"
-            required
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
-          />
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2">
+        <fieldset disabled={submitting} className="space-y-5">
           <div>
             <label
-              htmlFor="amount"
+              htmlFor="description"
               className="mb-2 block text-sm font-semibold text-slate-700"
             >
-              Amount
+              Description
             </label>
 
-            <div className="relative">
-              <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-sm font-semibold text-slate-400">
-                $
-              </span>
-
-              <input
-                id="amount"
-                type="number"
-                min="0.01"
-                step="0.01"
-                value={amount}
-                onChange={(event) => onAmountChange(event.target.value)}
-                placeholder="0.00"
-                required
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-9 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
-              />
-            </div>
+            <input
+              id="description"
+              value={description}
+              onChange={(event) => onDescriptionChange(event.target.value)}
+              placeholder="Lunch with coworkers"
+              required
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
+            />
           </div>
 
-          <div>
-            <label
-              htmlFor="category"
-              className="mb-2 block text-sm font-semibold text-slate-700"
-            >
-              Category
-            </label>
-
-            <div className="relative">
-              <select
-                id="category"
-                value={category}
-                onChange={(event) =>
-                  onCategoryChange(event.target.value as ExpenseCategory)
-                }
-                required
-                className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 pr-10 text-sm text-slate-900 outline-none transition hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="amount"
+                className="mb-2 block text-sm font-semibold text-slate-700"
               >
-                <option value="" disabled>
-                  Select a category
-                </option>
+                Amount
+              </label>
 
-                {EXPENSE_CATEGORIES.map(({ value, label }) => (
-                  <option key={value} value={value}>
-                    {label}
+              <div className="relative">
+                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-sm font-semibold text-slate-400">
+                  $
+                </span>
+
+                <input
+                  id="amount"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  value={amount}
+                  onChange={(event) => onAmountChange(event.target.value)}
+                  placeholder="0.00"
+                  required
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-9 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="category"
+                className="mb-2 block text-sm font-semibold text-slate-700"
+              >
+                Category
+              </label>
+
+              <div className="relative">
+                <select
+                  id="category"
+                  value={category}
+                  onChange={(event) =>
+                    onCategoryChange(event.target.value as ExpenseCategory)
+                  }
+                  required
+                  className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 pr-10 text-sm text-slate-900 outline-none transition hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <option value="" disabled>
+                    Select a category
                   </option>
-                ))}
-              </select>
 
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400">
-                <ChevronDownIcon />
+                  {EXPENSE_CATEGORIES.map(({ value, label }) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400">
+                  <ChevronDownIcon />
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <div>
-          <label
-            htmlFor="expenseDate"
-            className="mb-2 block text-sm font-semibold text-slate-700"
-          >
-            Date
-          </label>
+          <div>
+            <label
+              htmlFor="expenseDate"
+              className="mb-2 block text-sm font-semibold text-slate-700"
+            >
+              Date
+            </label>
 
-          <input
-            id="expenseDate"
-            type="date"
-            value={expenseDate}
-            onChange={(event) => onExpenseDateChange(event.target.value)}
-            required
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
-          />
-        </div>
+            <input
+              id="expenseDate"
+              type="date"
+              value={expenseDate}
+              onChange={(event) => onExpenseDateChange(event.target.value)}
+              required
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
+            />
+          </div>
+        </fieldset>
 
         {error && (
           <div
@@ -229,7 +233,8 @@ export default function ExpenseForm({
             <button
               type="button"
               onClick={onCancel}
-              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 sm:flex-1"
+              disabled={submitting}
+              className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-1"
             >
               Cancel
             </button>
@@ -237,11 +242,39 @@ export default function ExpenseForm({
 
           <button
             type="submit"
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/10 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200"
+            disabled={submitting}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/10 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isEdit ? <EditIcon /> : <PlusIcon />}
-
-            {isEdit ? "Save changes" : "Create expense"}
+            {submitting ? (
+              <>
+                <svg
+                  className="h-5 w-5 animate-spin"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  />
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4Z"
+                  />
+                </svg>
+                {isEdit ? "Saving changes..." : "Creating..."}
+              </>
+            ) : (
+              <>
+                {isEdit ? <EditIcon /> : <PlusIcon />}
+                {isEdit ? "Save changes" : "Create expense"}
+              </>
+            )}
           </button>
         </div>
       </form>

@@ -18,8 +18,8 @@ import type { Expense } from "../types/expense";
 import type { ExpenseCategory } from "../constants/expenseCategories";
 import type { ExpenseFilterValues } from "../components/expenses/ExpenseFilters";
 import type { AppView } from "../types/navigation";
-import { useToast } from "../context/ToastContext";
 
+import { useToast } from "../context/ToastContext";
 import { formatCurrency } from "../utils/formatters";
 
 interface ExpensesPageProps {
@@ -45,7 +45,8 @@ export default function ExpensesPage({
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [filters, setFilters] = useState<ExpenseFilterValues>(DEFAULT_FILTERS);
 
-  const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [filterError, setFilterError] = useState("");
   const [loading, setLoading] = useState(true);
 
   const [page, setPage] = useState(0);
@@ -70,7 +71,7 @@ export default function ExpensesPage({
     filterValues: ExpenseFilterValues = filters,
     requestedPage = page,
   ) {
-    setError("");
+    setLoadError("");
     setLoading(true);
 
     const params: ExpenseFiltersParams = {
@@ -104,7 +105,7 @@ export default function ExpensesPage({
         return;
       }
 
-      setError(
+      setLoadError(
         error instanceof Error ? error.message : "Unable to load expenses",
       );
     } finally {
@@ -118,9 +119,10 @@ export default function ExpensesPage({
 
   function handleApplyFilters(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
+    setFilterError("");
 
     if (filters.from && filters.to && filters.from > filters.to) {
-      setError("The start date cannot be later than the end date.");
+      setFilterError("The start date cannot be later than the end date.");
       return;
     }
 
@@ -130,6 +132,7 @@ export default function ExpensesPage({
 
   function handleClearFilters() {
     setFilters(DEFAULT_FILTERS);
+    setFilterError("");
     setPage(0);
     void loadExpenses(DEFAULT_FILTERS, 0);
   }
@@ -193,6 +196,10 @@ export default function ExpensesPage({
   }
 
   function handleCancelEdit() {
+    if (editSaving) {
+      return;
+    }
+
     setEditingExpense(null);
     setEditError("");
   }
@@ -201,7 +208,7 @@ export default function ExpensesPage({
     event.preventDefault();
     setEditError("");
 
-    if (!editingExpense) {
+    if (!editingExpense || editSaving) {
       return;
     }
 
@@ -330,25 +337,37 @@ export default function ExpensesPage({
           </article>
         </section>
 
-        <section>
+        <section className="space-y-3">
           <ExpenseFilters
             values={filters}
-            onChange={setFilters}
+            onChange={(values) => {
+              setFilters(values);
+              setFilterError("");
+            }}
             onApply={handleApplyFilters}
             onClear={handleClearFilters}
           />
+
+          {filterError && (
+            <div
+              role="alert"
+              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+            >
+              {filterError}
+            </div>
+          )}
         </section>
 
-        {error && (
-          <div
-            role="alert"
-            className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
-          >
-            {error}
-          </div>
-        )}
-
         <section>
+          {loadError && (
+            <div
+              role="alert"
+              className="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+            >
+              {loadError}
+            </div>
+          )}
+
           <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-xl font-bold text-slate-900">Transactions</h2>
@@ -361,9 +380,10 @@ export default function ExpensesPage({
             <button
               type="button"
               onClick={() => void loadExpenses()}
-              className="w-fit rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+              disabled={loading}
+              className="w-fit rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Refresh
+              {loading ? "Refreshing..." : "Refresh"}
             </button>
           </div>
 
@@ -430,7 +450,8 @@ export default function ExpensesPage({
             <button
               type="button"
               onClick={handleCancelEdit}
-              className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white text-lg text-slate-400 shadow-sm transition hover:text-slate-700"
+              disabled={editSaving}
+              className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white text-lg text-slate-400 shadow-sm transition hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
               aria-label="Close edit dialog"
             >
               ×
@@ -443,6 +464,7 @@ export default function ExpensesPage({
               category={editCategory}
               expenseDate={editExpenseDate}
               error={editError}
+              submitting={editSaving}
               onCancel={handleCancelEdit}
               onDescriptionChange={setEditDescription}
               onAmountChange={setEditAmount}
@@ -454,14 +476,6 @@ export default function ExpensesPage({
             <span id="edit-expense-title" className="sr-only">
               Edit expense
             </span>
-
-            {editSaving && (
-              <div className="pointer-events-none absolute inset-0 flex items-end justify-center pb-5">
-                <span className="rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-lg">
-                  Saving changes...
-                </span>
-              </div>
-            )}
           </div>
         </div>
       )}
