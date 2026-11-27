@@ -46,6 +46,7 @@ export default function DashboardPage({
   const [deletingExpenseId, setDeletingExpenseId] = useState<number | null>(
     null,
   );
+  const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
 
   async function loadRecentExpenses() {
@@ -126,9 +127,11 @@ export default function DashboardPage({
   }
 
   async function confirmDelete() {
-    if (deletingExpenseId === null) {
+    if (deletingExpenseId === null || deleting) {
       return;
     }
+
+    setDeleting(true);
 
     try {
       await deleteExpense(deletingExpenseId);
@@ -149,10 +152,16 @@ export default function DashboardPage({
       setDeleteError(
         error instanceof Error ? error.message : "Unable to delete expense",
       );
+    } finally {
+      setDeleting(false);
     }
   }
 
   function handleCancelDelete() {
+    if (deleting) {
+      return;
+    }
+
     setDeletingExpenseId(null);
     setDeleteError("");
   }
@@ -174,15 +183,15 @@ export default function DashboardPage({
         <section>
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <div className="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+              <div className="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
                 Personal finance
               </div>
 
-              <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+              <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-4xl">
                 Dashboard
               </h1>
 
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">
                 Keep an eye on your recent spending and quickly add new
                 expenses.
               </p>
@@ -192,7 +201,7 @@ export default function DashboardPage({
               <button
                 type="button"
                 onClick={() => onNavigate("expenses")}
-                className="w-fit rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
+                className="w-fit rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-700"
               >
                 Manage all expenses
               </button>
@@ -242,7 +251,7 @@ export default function DashboardPage({
             {loadError && (
               <div
                 role="alert"
-                className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+                className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300"
               >
                 {loadError}
               </div>
@@ -265,6 +274,7 @@ export default function DashboardPage({
         message="This action cannot be undone. Are you sure you want to delete this expense?"
         confirmLabel="Delete expense"
         cancelLabel="Cancel"
+        loading={deleting}
         error={deleteError}
         onConfirm={() => void confirmDelete()}
         onCancel={handleCancelDelete}

@@ -65,6 +65,7 @@ export default function ExpensesPage({
   const [deletingExpenseId, setDeletingExpenseId] = useState<number | null>(
     null,
   );
+  const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
 
   async function loadExpenses(
@@ -152,9 +153,11 @@ export default function ExpensesPage({
   }
 
   async function confirmDelete() {
-    if (deletingExpenseId === null) {
+    if (deletingExpenseId === null || deleting) {
       return;
     }
+
+    setDeleting(true);
 
     try {
       await deleteExpense(deletingExpenseId);
@@ -177,10 +180,16 @@ export default function ExpensesPage({
       setDeleteError(
         error instanceof Error ? error.message : "Unable to delete expense",
       );
+    } finally {
+      setDeleting(false);
     }
   }
 
   function handleCancelDelete() {
+    if (deleting) {
+      return;
+    }
+
     setDeletingExpenseId(null);
     setDeleteError("");
   }
@@ -264,20 +273,20 @@ export default function ExpensesPage({
               <button
                 type="button"
                 onClick={() => onNavigate("dashboard")}
-                className="mb-4 text-sm font-semibold text-blue-600 transition hover:text-blue-700"
+                className="mb-4 text-sm font-semibold text-blue-600 transition hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
               >
                 ← Back to dashboard
               </button>
 
-              <div className="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+              <div className="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
                 Expense management
               </div>
 
-              <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+              <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-4xl">
                 All expenses
               </h1>
 
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">
                 Filter, review and manage all of your recorded transactions.
               </p>
             </div>
@@ -285,7 +294,7 @@ export default function ExpensesPage({
             <button
               type="button"
               onClick={() => onNavigate("dashboard")}
-              className="w-fit rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/10 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200"
+              className="w-fit rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/10 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200 dark:focus:ring-blue-900/50"
             >
               + New expense
             </button>
@@ -293,45 +302,47 @@ export default function ExpensesPage({
         </section>
 
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">
+          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
               Matching transactions
             </p>
 
-            <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
+            <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
               {totalElements}
             </p>
 
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
               Results matching the current filters
             </p>
           </article>
 
-          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">
+          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
               Current page total
             </p>
 
-            <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
+            <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
               {formatCurrency(pageTotal)}
             </p>
 
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
               Total amount on this page
             </p>
           </article>
 
-          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">Page</p>
+          <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:col-span-2 lg:col-span-1">
+            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+              Page
+            </p>
 
-            <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900">
+            <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
               {totalPages === 0 ? 0 : page + 1}{" "}
-              <span className="text-lg font-medium text-slate-400">
+              <span className="text-lg font-medium text-slate-400 dark:text-slate-500">
                 / {totalPages}
               </span>
             </p>
 
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
               {PAGE_SIZE} results per page
             </p>
           </article>
@@ -340,6 +351,7 @@ export default function ExpensesPage({
         <section className="space-y-3">
           <ExpenseFilters
             values={filters}
+            loading={loading}
             onChange={(values) => {
               setFilters(values);
               setFilterError("");
@@ -351,7 +363,7 @@ export default function ExpensesPage({
           {filterError && (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300"
             >
               {filterError}
             </div>
@@ -362,7 +374,7 @@ export default function ExpensesPage({
           {loadError && (
             <div
               role="alert"
-              className="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+              className="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300"
             >
               {loadError}
             </div>
@@ -370,21 +382,14 @@ export default function ExpensesPage({
 
           <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-xl font-bold text-slate-900">Transactions</h2>
+              <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+                Transactions
+              </h2>
 
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 Showing page {totalPages === 0 ? 0 : page + 1} of {totalPages}
               </p>
             </div>
-
-            <button
-              type="button"
-              onClick={() => void loadExpenses()}
-              disabled={loading}
-              className="w-fit rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {loading ? "Refreshing..." : "Refresh"}
-            </button>
           </div>
 
           <ExpenseTable
@@ -394,42 +399,42 @@ export default function ExpensesPage({
             onDelete={handleDelete}
           />
 
-          {!loading && totalPages > 1 && (
-            <div className="mt-5 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-slate-500">
+          {totalPages > 1 && (
+            <div className="mt-5 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 Showing{" "}
-                <span className="font-semibold text-slate-700">
+                <span className="font-semibold text-slate-700 dark:text-slate-200">
                   {page * PAGE_SIZE + 1}
                 </span>{" "}
                 to{" "}
-                <span className="font-semibold text-slate-700">
+                <span className="font-semibold text-slate-700 dark:text-slate-200">
                   {Math.min((page + 1) * PAGE_SIZE, totalElements)}
                 </span>{" "}
                 of{" "}
-                <span className="font-semibold text-slate-700">
+                <span className="font-semibold text-slate-700 dark:text-slate-200">
                   {totalElements}
                 </span>
               </p>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  disabled={page === 0}
+                  disabled={loading || page === 0}
                   onClick={() => handlePageChange(page - 1)}
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                 >
                   ← Previous
                 </button>
 
-                <span className="rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700">
+                <span className="rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
                   {page + 1} / {totalPages}
                 </span>
 
                 <button
                   type="button"
-                  disabled={page >= totalPages - 1}
+                  disabled={loading || page >= totalPages - 1}
                   onClick={() => handlePageChange(page + 1)}
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                 >
                   Next →
                 </button>
@@ -441,7 +446,7 @@ export default function ExpensesPage({
 
       {editingExpense && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm dark:bg-slate-950/75"
           role="dialog"
           aria-modal="true"
           aria-labelledby="edit-expense-title"
@@ -451,7 +456,7 @@ export default function ExpensesPage({
               type="button"
               onClick={handleCancelEdit}
               disabled={editSaving}
-              className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white text-lg text-slate-400 shadow-sm transition hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white text-lg text-slate-400 shadow-sm transition hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
               aria-label="Close edit dialog"
             >
               ×
@@ -486,6 +491,7 @@ export default function ExpensesPage({
         message="This action cannot be undone. Are you sure you want to delete this expense?"
         confirmLabel="Delete expense"
         cancelLabel="Cancel"
+        loading={deleting}
         error={deleteError}
         onConfirm={() => void confirmDelete()}
         onCancel={handleCancelDelete}

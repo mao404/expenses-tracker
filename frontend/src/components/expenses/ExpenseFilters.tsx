@@ -13,6 +13,7 @@ export interface ExpenseFilterValues {
 
 interface ExpenseFiltersProps {
   values: ExpenseFilterValues;
+  loading?: boolean;
   onChange: (values: ExpenseFilterValues) => void;
   onApply: (event: SyntheticEvent<HTMLFormElement>) => void;
   onClear: () => void;
@@ -54,6 +55,7 @@ function ChevronDownIcon() {
 
 export default function ExpenseFilters({
   values,
+  loading = false,
   onChange,
   onApply,
   onClear,
@@ -66,18 +68,18 @@ export default function ExpenseFilters({
   }
 
   return (
-    <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+    <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/70 sm:p-5">
       <div className="mb-4 flex items-center gap-2">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-slate-600 shadow-sm">
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-slate-600 shadow-sm dark:bg-slate-800 dark:text-slate-300">
           <FilterIcon />
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold text-slate-800">
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">
             Filter expenses
           </h3>
 
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Narrow the transactions shown below.
           </p>
         </div>
@@ -90,7 +92,7 @@ export default function ExpenseFilters({
         <div>
           <label
             htmlFor="filter-category"
-            className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500"
+            className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
           >
             Category
           </label>
@@ -104,7 +106,7 @@ export default function ExpenseFilters({
                   category: event.target.value as ExpenseCategory | "",
                 })
               }
-              className="w-full appearance-none rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 pr-9 text-sm text-slate-800 outline-none transition hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+              className="w-full appearance-none rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 pr-9 text-sm text-slate-800 outline-none transition hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600 dark:focus:ring-blue-900/40"
             >
               <option value="">All categories</option>
 
@@ -115,7 +117,7 @@ export default function ExpenseFilters({
               ))}
             </select>
 
-            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400">
+            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 dark:text-slate-500">
               <ChevronDownIcon />
             </div>
           </div>
@@ -124,7 +126,7 @@ export default function ExpenseFilters({
         <div>
           <label
             htmlFor="filter-from"
-            className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500"
+            className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
           >
             From
           </label>
@@ -138,14 +140,14 @@ export default function ExpenseFilters({
                 from: event.target.value,
               })
             }
-            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600 dark:focus:ring-blue-900/40"
           />
         </div>
 
         <div>
           <label
             htmlFor="filter-to"
-            className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500"
+            className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
           >
             To
           </label>
@@ -159,14 +161,14 @@ export default function ExpenseFilters({
                 to: event.target.value,
               })
             }
-            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+            className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600 dark:focus:ring-blue-900/40"
           />
         </div>
 
         <div>
           <label
             htmlFor="filter-sort"
-            className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500"
+            className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
           >
             Sort by
           </label>
@@ -180,7 +182,7 @@ export default function ExpenseFilters({
                   sort: event.target.value,
                 })
               }
-              className="w-full appearance-none rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 pr-9 text-sm text-slate-800 outline-none transition hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+              className="w-full appearance-none rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 pr-9 text-sm text-slate-800 outline-none transition hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600 dark:focus:ring-blue-900/40"
             >
               <option value="expenseDate,desc">Newest first</option>
 
@@ -191,7 +193,7 @@ export default function ExpenseFilters({
               <option value="amount,asc">Lowest amount</option>
             </select>
 
-            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400">
+            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 dark:text-slate-500">
               <ChevronDownIcon />
             </div>
           </div>
@@ -201,16 +203,18 @@ export default function ExpenseFilters({
           <button
             type="button"
             onClick={onClear}
-            className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50"
+            disabled={loading}
+            className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:bg-slate-700"
           >
             Clear
           </button>
 
           <button
             type="submit"
-            className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/10 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200"
+            disabled={loading}
+            className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/10 transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-60 dark:focus:ring-blue-900/50"
           >
-            Apply filters
+            {loading ? "Applying..." : "Apply filters"}
           </button>
         </div>
       </form>

@@ -75,16 +75,16 @@ function Icon({ type }: { type: StatCardProps["type"] }) {
 
 const styles = {
   money: {
-    icon: "bg-emerald-50 text-emerald-600",
-    value: "text-slate-900",
+    icon: "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400",
+    value: "text-slate-900 dark:text-slate-100",
   },
   count: {
-    icon: "bg-blue-50 text-blue-600",
-    value: "text-slate-900",
+    icon: "bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400",
+    value: "text-slate-900 dark:text-slate-100",
   },
   average: {
-    icon: "bg-violet-50 text-violet-600",
-    value: "text-slate-900",
+    icon: "bg-violet-50 text-violet-600 dark:bg-violet-950/60 dark:text-violet-400",
+    value: "text-slate-900 dark:text-slate-100",
   },
 } as const;
 
@@ -97,10 +97,12 @@ export default function StatCard({
   const style = styles[type];
 
   return (
-    <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+    <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-sm font-medium text-slate-500">{label}</p>
+          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+            {label}
+          </p>
 
           <p
             className={`mt-3 text-2xl font-bold tracking-tight ${style.value}`}
@@ -116,7 +118,9 @@ export default function StatCard({
         </div>
       </div>
 
-      <p className="mt-2 text-xs leading-5 text-slate-500">{description}</p>
+      <p className="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-400">
+        {description}
+      </p>
     </article>
   );
 }
