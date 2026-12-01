@@ -7,288 +7,255 @@ Also used AI (no agents) by manually reading, copying and then pasting the code 
 
 **END**
 
-REST API for managing personal expenses, built with Spring Boot, Java, PostgreSQL and JWT authentication.
+## REST API for managing personal expenses, built with Spring Boot, Java, PostgreSQL and JWT authentication.
 
 ## Tech Stack
 
-- Java 21
-- Spring Boot 4.1.0
-- Spring Data JPA / Hibernate
-- PostgreSQL
-- Spring Security
-- JWT with JJWT
-- BCrypt
-- Bean Validation
-- OpenAPI / Swagger UI
-- Maven Wrapper
-- Docker
-- Docker Compose
+### Backend
+
+| Technology                  | Version |
+| --------------------------- | ------- |
+| Java                        | 21      |
+| Spring Boot                 | 4.1.0   |
+| Spring Security             | —       |
+| Spring Data JPA / Hibernate | —       |
+| PostgreSQL                  | 18      |
+| JWT (jjwt)                  | 0.12.6  |
+| BCrypt                      | —       |
+| Bean Validation             | —       |
+| OpenAPI / Swagger UI        | —       |
+| Maven Wrapper               | —       |
+
+### Frontend
+
+| Technology            | Version |
+| --------------------- | ------- |
+| React                 | 19      |
+| TypeScript            | 6       |
+| Vite                  | 8       |
+| Tailwind CSS          | 4       |
+| Recharts              | 3       |
+| Bun (package manager) | —       |
+
+### Infrastructure
+
+- Docker + Docker Compose
+- PostgreSQL volume for data persistence
+
+---
 
 ## Features
 
-- User registration
+- User registration and login
 - BCrypt password hashing
-- User authentication with JWT
-- JWT-protected endpoints
-- User-specific expense isolation
-- Expense CRUD
-- Category filtering
-- Date range filtering
-- Pagination
-- Sorting
-- Request validation
-- Global exception handling
-- Business-specific exceptions
-- PostgreSQL constraints
-- OpenAPI / Swagger documentation
+- Stateless JWT authentication
+- User-scoped data isolation (users can only access their own expenses)
+- Expense CRUD (create, read, update, delete)
+- Filtering by category and date range
+- Pagination and sorting
+- Statistics: total spent, transaction count, average per transaction
+- Statistics: breakdown by category with percentages
+- Statistics: spending trend over time (grouped by day, week, or month)
+- Global error handling and request validation
+- OpenAPI / Swagger UI documentation
+- Light and dark theme with system preference detection
+- Responsive layout (mobile, tablet, desktop)
 - Dockerized backend and database
+
+---
 
 ## Project Structure
 
 ```text
-src/
-├── main/
-│ │  ├── java/
-│ │  │   └── expensetracker/
-│ │  │       ├── config/
-│ │  │       ├── controller/
-│ │  │       ├── dto/
-│ │  │       ├── exception/
-│ │  │       ├── model/
-│ │  │       ├── repository/
-│ │  │       └── service/
-│ │  │
-│ │  └── resources/
-│ │      └── application.yaml
-│ │
-│ └── test/
-│   └── java/
+expense-tracker/
+├── backend/                        # Spring Boot API
+│   ├── src/
+│   │   └── main/
+│   │       ├── java/expensetracker/
+│   │       │   ├── config/         # Security, OpenAPI, JWT filter
+│   │       │   ├── controller/     # AuthController, ExpenseController, StatisticsController
+│   │       │   ├── dto/            # Request/response DTOs and projections
+│   │       │   ├── exception/      # GlobalExceptionHandler, custom exceptions
+│   │       │   ├── model/          # User, Expense entities
+│   │       │   ├── repository/     # JPA repositories with custom queries
+│   │       │   └── service/        # AuthService, ExpenseService, StatisticsService
+│   │       └── resources/
+│   │           └── application.yaml
+│   ├── Dockerfile
+│   └── pom.xml
 │
-├── Dockerfile
-├── .dockerignore
-├── docker-compose.yml
-├── pom.xml
-├── mvnw
-├── mvnw.cmd
+├── frontend/                       # React + TypeScript SPA
+│   ├── src/
+│   │   ├── components/             # Layout, common, dashboard, expenses components
+│   │   ├── context/                # ThemeContext, ToastContext
+│   │   ├── pages/                  # DashboardPage, ExpensesPage, StatisticsPage, LoginPage
+│   │   ├── services/               # api.ts — Axios-based API client
+│   │   ├── types/                  # TypeScript interfaces and enums
+│   │   └── utils/                  # formatters (currency, date)
+│   └── vite.config.ts
+│
+├── docker-compose.yml              # PostgreSQL + backend
+├── .env.example                    # Environment variable template
+├── .gitignore
 └── README.md
 ```
 
-The application currently follows a conventional Controller → Service → Repository architecture.
+The backend follows a **Controller → Service → Repository** architecture, intentionally kept simple while maintaining clear boundaries.
 
-The project is intentionally kept simple while maintaining boundaries that can later be reorganized into a modular monolith.
+---
 
-## Local development
+## Prerequisites
+
+### Running locally
 
 - Java 21
-- PostgreSQL
+- Bun (or Node.js with npm) for the frontend
+- PostgreSQL 15+ running locally
 - Git
 
-## Docker
+### Running with Docker
 
 - Docker Desktop
 - Docker Compose
 
-No global Maven installation is required because the project includes the Maven Wrapper.
+No global Maven installation is required — the project includes the Maven Wrapper (`mvnw` / `mvnw.cmd`).
+
+---
 
 ## Environment Variables
 
-Create a `.env` file in the project root:
+Create a `.env` file in the **project root** (next to `docker-compose.yml`):
 
 ```env
 DB_URL=jdbc:postgresql://localhost:5432/expense_tracker
 DB_USERNAME=postgres
 DB_PASSWORD=your_database_password
 
-JWT_SECRET=your_long_random_secret_key
+JWT_SECRET=your_long_random_secret_key_at_least_256_bits
 JWT_EXPIRATION=3600000
 ```
 
-`JWT_SECRET` must be a sufficiently long random secret suitable for HMAC JWT signing.
+A template is provided at [`.env.example`](.env.example).
 
-`JWT_EXPIRATION` is expressed in milliseconds.
+| Variable         | Description                        | Example                                            |
+| ---------------- | ---------------------------------- | -------------------------------------------------- |
+| `DB_URL`         | JDBC connection URL                | `jdbc:postgresql://localhost:5432/expense_tracker` |
+| `DB_USERNAME`    | PostgreSQL username                | `postgres`                                         |
+| `DB_PASSWORD`    | PostgreSQL password                | _(your password)_                                  |
+| `JWT_SECRET`     | HMAC-SHA secret for signing JWTs   | _(random base64 string, min 32 chars)_             |
+| `JWT_EXPIRATION` | Token lifetime in **milliseconds** | `3600000` (1 hour)                                 |
 
-The `.env` file must not be committed to Git.
+> **Never commit `.env` to Git.** It is already listed in `.gitignore`.
+>
+> To generate a secure `JWT_SECRET`:
+>
+> ```powershell
+> [Convert]::ToBase64String((1..32 | ForEach-Object { Get-Random -Maximum 256 }))
+> ```
 
-## Database
+---
 
-The application uses a PostgreSQL database named:
+## Running Locally
 
-```text
-expense_tracker
+### 1. Start PostgreSQL
+
+Ensure a PostgreSQL instance is running and a database named `expense_tracker` exists:
+
+```sql
+CREATE DATABASE expense_tracker;
 ```
 
-The current development configuration uses:
-
-```yaml
-spring:
-  jpa:
-    hibernate:
-      ddl-auto: update
-```
-
-This allows Hibernate to update the database schema during development.
-
-## Running LOCALLY
+### 2. Start the backend
 
 From the project root:
-
-```powershell
-cd backend
-.\mvnw.cmd compile
-```
-
-To start the backend:
 
 ```powershell
 cd backend
 .\mvnw.cmd "-Dmaven.test.skip=true" spring-boot:run
 ```
 
-The API will be available at:
+The API starts at `http://localhost:8080`.
 
-```text
-http://localhost:8080
+### 3. Start the frontend
+
+```powershell
+cd frontend
+bun install
+bun run dev
 ```
+
+The frontend dev server starts at `http://localhost:5173`.
+
+The frontend proxies `/api` requests to `http://localhost:8080` via Vite's dev proxy.
+
+---
 
 ## Running with Docker Compose
 
-Docker is the recommended way to run the complete backend stack.
+Docker Compose is the recommended way to run the full backend stack (PostgreSQL + Spring Boot).
 
-### 1. Build the backend image
-
-From the project root:
+### Start
 
 ```powershell
-docker compose up --build
+docker compose up --build -d
 ```
 
-### 2. Start PostgreSQL and Spring Boot
+This builds the backend image and starts:
+
+```
+PostgreSQL (port 5433 on host)
+    ↓ healthcheck
+Spring Boot (port 8080 on host)
+```
+
+### Useful commands
 
 ```powershell
-docker compose up -d
-```
-
-This starts:
-
-```text
-PostgreSQL
-    ↓
-Spring Boot
-```
-
-Check the containers:
-
-```powershell
+# Check container status
 docker compose ps
-```
 
-View logs:
-
-```powershell
+# Follow logs
 docker compose logs -f
-```
 
-The backend will be available at:
-
-```text
-http://localhost:8080
-```
-
-PostgreSQL is exposed to the host on:
-
-```text
-localhost:5433
-```
-
-Inside Docker Compose, the backend connects to PostgreSQL using:
-
-```text
-jdbc:postgresql://postgres:5432/expense_tracker
-```
-
-The hostname `postgres` is the Docker Compose service name.
-
-### 3. Stop the stack
-
-```powershell
+# Stop and remove containers (data volume is preserved)
 docker compose down
-```
 
-The PostgreSQL data is stored in the named Docker volume:
-
-```text
-postgres_data
-```
-
-To remove the containers and the database volume:
-
-```powershell
+# Stop and remove containers AND the data volume
 docker compose down -v
 ```
 
-## Docker Architecture
+### Ports
 
-The backend uses a multi-stage Docker build.
+| Service         | Host port | Container port |
+| --------------- | --------- | -------------- |
+| Spring Boot API | 8080      | 8080           |
+| PostgreSQL      | 5433      | 5432           |
 
-```text
-Maven + JDK 21
-      ↓
-   build JAR
-      ↓
-JRE 21 Alpine
-      ↓
-Spring Boot container
+Inside Docker Compose, the backend connects to PostgreSQL using the service hostname:
+
+```
+jdbc:postgresql://postgres:5432/expense_tracker
 ```
 
-The final runtime image does not contain Maven or the project source code.
+PostgreSQL data is persisted in the named Docker volume `postgres_data`.
 
-The Docker build also skips test compilation:
+---
 
-```text
--Dmaven.test.skip=true
-```
+## API Reference
 
-because the current project is intentionally proceeding without relying on the problematic local test execution environment.
-
-## Swagger / OpenAPI
-
-Swagger UI:
-
-```text
-http://localhost:8080/swagger-ui.html
-```
-
-OpenAPI JSON:
-
-```text
-http://localhost:8080/v3/api-docs
-```
-
-Swagger provides an `Authorize` button for the JWT Bearer authentication scheme.
-
-### Authentication flow
-
-1. Call `POST /api/auth/login`.
-2. Copy the returned JWT token.
-3. Click `Authorize` in Swagger.
-4. Enter the JWT token.
-5. Execute the protected endpoints.
-
-Protected endpoints require:
+All protected endpoints require a JWT Bearer token:
 
 ```http
-Authorization: Bearer <JWT>
+Authorization: Bearer <token>
 ```
-
-## API Endpoints
 
 ### Authentication
 
-#### POST `/api/auth/login`
+#### `POST /api/auth/login`
 
 Authenticates a user and returns a JWT.
 
-Example request:
+**Request body:**
 
 ```json
 {
@@ -297,7 +264,7 @@ Example request:
 }
 ```
 
-Example response:
+**Response `200`:**
 
 ```json
 {
@@ -305,13 +272,19 @@ Example response:
 }
 ```
 
+**Errors:**
+
+- `401` — invalid credentials
+
+---
+
 ### Users
 
-#### POST `/api/users`
+#### `POST /api/users`
 
-Creates a new user.
+Registers a new user. Passwords are stored with BCrypt.
 
-Example request:
+**Request body:**
 
 ```json
 {
@@ -321,152 +294,253 @@ Example request:
 }
 ```
 
-The password is stored using BCrypt hashing.
+**Response `201`:** user object (without password)
+
+**Errors:**
+
+- `400` — missing or invalid fields
+- `409` — email already registered
+
+---
 
 ### Expenses
 
-All expense endpoints require JWT authentication.
+All expense endpoints require JWT authentication. Users can only access their own expenses.
 
-#### GET `/api/expenses`
+#### `GET /api/expenses`
 
-Returns expenses belonging to the authenticated user.
+Returns a paginated list of expenses for the authenticated user.
 
-Optional filters:
+**Query parameters:**
 
-```text
-category
-from
-to
-page
-size
-sort
+| Parameter  | Type   | Description                         | Example       |
+| ---------- | ------ | ----------------------------------- | ------------- |
+| `category` | string | Filter by category                  | `FOOD`        |
+| `from`     | date   | Start date inclusive (`yyyy-MM-dd`) | `2026-11-01`  |
+| `to`       | date   | End date inclusive (`yyyy-MM-dd`)   | `2026-11-30`  |
+| `page`     | int    | Page number (0-based)               | `0`           |
+| `size`     | int    | Page size                           | `10`          |
+| `sort`     | string | Sort field and direction            | `amount,desc` |
+
+**Example:**
+
+```
+GET /api/expenses?category=FOOD&from=2026-11-01&to=2026-11-30&page=0&size=10&sort=expenseDate,desc
 ```
 
-Example:
+**Response `200`:** paginated object with `content`, `totalElements`, `totalPages`, `number`, `size`.
 
-```text
-GET /api/expenses?category=FOOD&from=2026-09-01&to=2026-09-30&page=0&size=10&sort=amount,desc
-```
+#### `GET /api/expenses/{id}`
 
-#### GET `/api/expenses/{id}`
+Returns a single expense belonging to the authenticated user.
 
-Returns a specific expense belonging to the authenticated user.
+**Errors:**
 
-#### POST `/api/expenses`
+- `404` — expense not found or belongs to another user
 
-Creates an expense.
+#### `POST /api/expenses`
 
-The user is obtained from the JWT. `userId` must not be sent in the request body.
+Creates a new expense. The user is determined from the JWT — do not send `userId` in the body.
 
-Example:
+**Request body:**
 
 ```json
 {
-  "description": "Wendys",
+  "description": "Lunch at Wendy's",
   "amount": 20000,
   "category": "FOOD",
-  "expenseDate": "2026-09-07"
+  "expenseDate": "2026-11-15"
 }
 ```
 
-#### PUT `/api/expenses/{id}`
+**Valid categories:** `FOOD`, `TRANSPORT`, `ENTERTAINMENT`, `BILLS`, `HEALTH`, `SHOPPING`, `OTHER`
+
+**Response `201`:** created expense object
+
+**Errors:**
+
+- `400` — missing/invalid fields
+
+#### `PUT /api/expenses/{id}`
 
 Updates an existing expense belonging to the authenticated user.
 
-Example:
+**Request body:** same fields as `POST /api/expenses`
 
-```json
-{
-  "description": "Wendys updated",
-  "amount": 25000,
-  "category": "FOOD",
-  "expenseDate": "2026-09-07"
-}
-```
+**Response `200`:** updated expense object
 
-#### DELETE `/api/expenses/{id}`
+**Errors:**
+
+- `400` — invalid fields
+- `404` — expense not found or belongs to another user
+
+#### `DELETE /api/expenses/{id}`
 
 Deletes an expense belonging to the authenticated user.
 
-Returns:
+**Response `204`:** no content
 
-```text
-204 No Content
-```
+**Errors:**
 
-## Authentication and Authorization
+- `404` — expense not found or belongs to another user
 
-The application uses stateless JWT authentication.
+---
 
-The authentication flow is:
+### Statistics
 
-```text
-POST /api/auth/login
-        ↓
-User credentials validated
-        ↓
-JWT generated
-        ↓
-Client sends Bearer token
-        ↓
-JwtAuthenticationFilter
-        ↓
-SecurityContext
-        ↓
-Protected endpoint
-```
+All statistics endpoints require JWT authentication. Results are always scoped to the authenticated user.
 
-Expenses are always queried using the authenticated user's ID. A user cannot access another user's expenses by changing the expense ID.
+All parameters are optional. When omitted, results cover all recorded expenses.
 
-## Error Handling
+#### `GET /api/statistics/summary`
 
-The API uses a centralized `GlobalExceptionHandler`.
+Returns aggregate statistics for the given period.
 
-Examples of supported errors include:
+**Query parameters:**
 
-```text
-400 Bad Request
-401 Unauthorized
-404 Not Found
-409 Conflict
-```
+| Parameter | Type | Description                         | Example      |
+| --------- | ---- | ----------------------------------- | ------------ |
+| `from`    | date | Start date inclusive (`yyyy-MM-dd`) | `2026-11-01` |
+| `to`      | date | End date inclusive (`yyyy-MM-dd`)   | `2026-11-30` |
 
-Validation errors return a structured error response.
-
-Invalid or missing JWT tokens return:
+**Response `200`:**
 
 ```json
 {
-  "status": 401,
-  "message": "Unauthorized"
+  "totalAmount": 350000.0,
+  "transactionCount": 14,
+  "averageAmount": 25000.0
 }
 ```
 
+#### `GET /api/statistics/by-category`
+
+Returns spending breakdown per category.
+
+**Query parameters:** same as `/summary`
+
+**Response `200`:**
+
+```json
+[
+  {
+    "category": "FOOD",
+    "totalAmount": 180000.0,
+    "transactionCount": 8,
+    "percentage": 51.43
+  },
+  {
+    "category": "TRANSPORT",
+    "totalAmount": 170000.0,
+    "transactionCount": 6,
+    "percentage": 48.57
+  }
+]
+```
+
+#### `GET /api/statistics/by-date`
+
+Returns spending totals grouped by period.
+
+**Query parameters:**
+
+| Parameter | Type | Description                                          | Example      |
+| --------- | ---- | ---------------------------------------------------- | ------------ |
+| `from`    | date | Start date inclusive                                 | `2026-11-01` |
+| `to`      | date | End date inclusive                                   | `2026-11-30` |
+| `groupBy` | enum | `DAY`, `WEEK`, or `MONTH`. Auto-selected if omitted. | `DAY`        |
+
+Auto-selection logic when `groupBy` is omitted:
+
+- Range ≤ 31 days → `DAY`
+- Range ≤ 180 days → `WEEK`
+- Range > 180 days → `MONTH`
+
+**Response `200`:**
+
+```json
+[
+  { "period": "2026-11-01", "totalAmount": 45000.0, "transactionCount": 2 },
+  { "period": "2026-11-02", "totalAmount": 20000.0, "transactionCount": 1 }
+]
+```
+
+---
+
+## Swagger / OpenAPI
+
+Interactive API documentation is available when the backend is running:
+
+| Resource     | URL                                     |
+| ------------ | --------------------------------------- |
+| Swagger UI   | `http://localhost:8080/swagger-ui.html` |
+| OpenAPI JSON | `http://localhost:8080/v3/api-docs`     |
+
+**To test protected endpoints in Swagger:**
+
+1. Call `POST /api/auth/login` and copy the returned token.
+2. Click the **Authorize** button (top right).
+3. Enter: `Bearer <your_token>`
+4. Protected endpoints are now available.
+
+---
+
+## Error Responses
+
+All errors follow a consistent JSON structure:
+
+```json
+{
+  "status": 400,
+  "message": "Description of what went wrong"
+}
+```
+
+Validation errors (field-level) include an additional `errors` map:
+
+```json
+{
+  "status": 400,
+  "message": "Validation failed",
+  "errors": {
+    "amount": "must be greater than 0",
+    "category": "must not be null"
+  }
+}
+```
+
+| Status | Meaning                                                                 |
+| ------ | ----------------------------------------------------------------------- |
+| `400`  | Invalid request body, field validation failure, or bad parameter format |
+| `401`  | Missing, expired, or invalid JWT                                        |
+| `404`  | Resource not found or owned by another user                             |
+| `409`  | Conflict (e.g., email already registered)                               |
+
+---
+
+## Security Notes
+
+- `.env` is listed in `.gitignore` and must never be committed.
+- `local-notes/` is also excluded from version control.
+- JWT tokens are validated on every request via `JwtAuthenticationFilter`.
+- Expense ownership is enforced at the query level — filtering always includes the authenticated user's ID.
+- Passwords are never returned in API responses.
+
+---
+
 ## Development Status
 
-### Completed
+| Phase                                                   | Status      |
+| ------------------------------------------------------- | ----------- |
+| Spring Boot backend (CRUD, auth, filters, pagination)   | ✅ Complete |
+| React frontend (dashboard, expenses, theme, responsive) | ✅ Complete |
+| Statistics endpoints (backend)                          | ✅ Complete |
+| Statistics page (frontend)                              | ✅ Complete |
+| Documentation                                           | ✅ Complete |
+| Dockerize frontend + full Compose stack                 | 🔲 Pending  |
+| ASP.NET Core equivalent backend                         | 🔲 Pending  |
 
-- Spring Boot backend
-- PostgreSQL persistence
-- Expense CRUD
-- User registration
-- BCrypt authentication
-- JWT authentication
-- User-scoped expenses
-- Validation
-- Exception handling
-- Pagination and filtering
-- Database constraints
-- OpenAPI / Swagger
-- Dockerfile
-- Docker Compose with PostgreSQL
-
-### Next Steps
-
-1. Create a minimal React frontend.
-2. Dockerize the frontend.
-3. Complete the full Docker Compose stack.
-4. Create an equivalent ASP.NET Core implementation using the same requirements.
+---
 
 ## License
 

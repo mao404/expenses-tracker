@@ -1,16 +1,20 @@
 import { useState } from "react";
 
 import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
 import DashboardPage from "./pages/DashboardPage";
 import ExpensesPage from "./pages/ExpensesPage";
 import StatisticsPage from "./pages/StatisticsPage";
 import type { AppView } from "./types/navigation";
+
+type AuthView = "login" | "register";
 
 function App() {
   const [token, setToken] = useState<string | null>(() =>
     localStorage.getItem("token"),
   );
 
+  const [authView, setAuthView] = useState<AuthView>("login");
   const [view, setView] = useState<AppView>("dashboard");
 
   function handleLogin(newToken: string) {
@@ -22,6 +26,7 @@ function App() {
   function handleLogout() {
     localStorage.removeItem("token");
     setToken(null);
+    setAuthView("login");
     setView("dashboard");
   }
 
@@ -30,7 +35,16 @@ function App() {
   }
 
   if (!token) {
-    return <LoginPage onLogin={handleLogin} />;
+    if (authView === "register") {
+      return <RegisterPage onNavigateToLogin={() => setAuthView("login")} />;
+    }
+
+    return (
+      <LoginPage
+        onLogin={handleLogin}
+        onNavigateToRegister={() => setAuthView("register")}
+      />
+    );
   }
 
   return (

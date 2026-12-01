@@ -5,6 +5,7 @@ import { login } from "../services/api";
 
 interface LoginPageProps {
   onLogin: (token: string) => void;
+  onNavigateToRegister: () => void;
 }
 
 function WalletIcon() {
@@ -112,7 +113,10 @@ function EyeIcon({ visible }: { visible: boolean }) {
   );
 }
 
-export default function LoginPage({ onLogin }: LoginPageProps) {
+export default function LoginPage({
+  onLogin,
+  onNavigateToRegister,
+}: LoginPageProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -199,14 +203,12 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
               </div>
 
               <div>
-                <div className="mb-2 flex items-center justify-between">
-                  <label
-                    htmlFor="password"
-                    className="block text-sm font-semibold text-slate-700 dark:text-slate-200"
-                  >
-                    Password
-                  </label>
-                </div>
+                <label
+                  htmlFor="password"
+                  className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200"
+                >
+                  Password
+                </label>
 
                 <div className="relative">
                   <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400 dark:text-slate-500">
@@ -257,7 +259,18 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
             </form>
 
             <div className="mt-8 border-t border-slate-100 pt-6 text-center dark:border-slate-800">
-              <p className="text-xs leading-5 text-slate-400 dark:text-slate-500">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
+                Don't have an account?{" "}
+                <button
+                  type="button"
+                  onClick={onNavigateToRegister}
+                  className="font-semibold text-blue-600 transition hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+                >
+                  Create account
+                </button>
+              </p>
+
+              <p className="mt-4 text-xs leading-5 text-slate-400 dark:text-slate-500">
                 Secure access powered by JWT authentication.
               </p>
             </div>

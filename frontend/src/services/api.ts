@@ -81,6 +81,21 @@ export async function login(
   });
 }
 
+export async function register(
+  name: string,
+  email: string,
+  password: string,
+): Promise<void> {
+  await request<unknown>("/users", {
+    method: "POST",
+    body: JSON.stringify({
+      name,
+      email,
+      password,
+    }),
+  });
+}
+
 export async function getExpenses(
   filters: ExpenseFilters = {},
 ): Promise<ExpensePageResponse> {
@@ -164,7 +179,9 @@ export async function getStatisticsByCategory(
   }
 
   const query = params.size > 0 ? `?${params.toString()}` : "";
-  return request<CategoryStatisticResponse[]>(`/statistics/by-category${query}`);
+  return request<CategoryStatisticResponse[]>(
+    `/statistics/by-category${query}`,
+  );
 }
 
 export async function getStatisticsByDate(
